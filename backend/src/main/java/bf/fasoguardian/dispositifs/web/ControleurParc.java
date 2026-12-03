@@ -46,7 +46,7 @@ class ControleurParc {
 
     record DemandeEnregistrement(@NotBlank @Size(max = 16) String numeroSerie, @NotBlank @Size(max = 20) String imei,
             @NotBlank @Size(max = 16) String revisionMaterielle, @NotBlank @Size(max = 16) String versionLogiciel,
-            @NotBlank @Size(max = 100) String empreinteCertificat, @Size(max = 400) String clePublique) {
+            @Size(max = 100) String empreinteCertificat, @Size(max = 400) String clePublique) {
     }
 
     record DemandeRemiseEnStock(@Size(max = 100) String empreinteCertificat) {

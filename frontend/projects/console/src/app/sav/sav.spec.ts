@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
-import { BraceletParc, CarteActivationParc, ClientSav, FicheBraceletParc, ResolutionTicket, TicketMaintenance } from 'api';
+import { BraceletParc, CarteActivationParc, ClientSav, EnregistrementBracelet, FicheBraceletParc, ResolutionTicket, TicketMaintenance } from 'api';
 
+import { EnregistrementBracelet as FeuilleEnregistrement, nettoyerCle } from './enregistrement';
 import { FicheBracelet } from './fiche-bracelet';
 import { contact, depuis } from './libelles';
 import { Muets, etapeDe } from './muets';
@@ -83,6 +84,13 @@ class ClientFactice {
     this.mouvements.push(`remise ${numero}`);
     this.ficheCourante = { ...this.ficheCourante, bracelet: { ...this.ficheCourante.bracelet, statut: 'EN_STOCK' } };
     return of<CarteActivationParc>({ numeroSerie: numero, codeAppairage: 'NU7D-AU5', jetonQr: 'jeton-de-test' });
+  }
+
+  enregistres: EnregistrementBracelet[] = [];
+
+  enregistrer(saisie: EnregistrementBracelet) {
+    this.enregistres.push(saisie);
+    return of<CarteActivationParc>({ numeroSerie: saisie.numeroSerie, codeAppairage: 'K7QF-2M9P', jetonQr: 'jeton-du-qr-neuf' });
   }
 
   reformer(numero: string) {
@@ -191,6 +199,44 @@ describe('parc de bracelets', () => {
     expect(contact(new Date(maintenant - 9 * 60_000).toISOString(), maintenant)).toBe('il y a 9 min');
     expect(contact(new Date('2026-10-07T11:04:00').toISOString(), maintenant)).toBe('11:04');
     expect(contact(new Date('2026-10-02T11:04:00').toISOString(), maintenant)).toBe('2 oct.');
+  });
+});
+
+describe('enregistrement d’un bracelet', () => {
+  it('ajoute au parc un bracelet relié par mot de passe, avec sa seule clé publique, et montre une fois sa carte', async () => {
+    const client = new ClientFactice();
+    preparer(client);
+    const fixture = TestBed.createComponent(FeuilleEnregistrement);
+    fixture.componentRef.setInput('ouverte', true);
+    const fermetures: (string | null)[] = [];
+    fixture.componentInstance.fermee.subscribe((numero) => fermetures.push(numero));
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    bouton(page, 'Ajouter au parc').click();
+    await fixture.whenStable();
+    expect(lire(page)).toContain("Indiquez le numéro gravé et l'IMEI.");
+
+    saisir(page, 'Numéro gravé', 'fg-2291');
+    saisir(page, 'IMEI du modem', '86 1234 5678 90123');
+    saisir(page, 'Clé publique', ' MFkwEwYHKoZIzj0CAQYI KoZIzj0DAQcDQgAE ');
+    bouton(page, 'Ajouter au parc').click();
+    await fixture.whenStable();
+
+    expect(client.enregistres).toEqual([
+      { numeroSerie: 'FG-2291', imei: '861234567890123', revisionMaterielle: 'V1', versionLogiciel: '1.0.0', clePublique: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE', empreinteCertificat: null },
+    ]);
+    expect(page.querySelector('[data-code-appairage]')?.textContent).toBe('K7QF-2M9P');
+    expect(page.querySelector('[data-jeton-qr]')?.textContent).toBe('jeton-du-qr-neuf');
+
+    bouton(page, "J'ai noté").click();
+    await fixture.whenStable();
+    expect(fermetures).toEqual(['FG-2291']);
+    expect(page.querySelector('[data-code-appairage]')).toBeNull();
+  });
+
+  it('nettoie la clé publique recopiée sur plusieurs lignes', () => {
+    expect(nettoyerCle(' MFkw\r\nEwYH ')).toBe('MFkwEwYH');
   });
 });
 

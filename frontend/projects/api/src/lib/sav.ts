@@ -46,6 +46,20 @@ export interface CarteActivationParc {
   readonly jetonQr: string | null;
 }
 
+/** Bracelet préparé à l'atelier, à inscrire au parc (US-SAV-002). */
+export interface EnregistrementBracelet {
+  /** FG-2291 : le numéro gravé, identifiant MQTT du bracelet. */
+  readonly numeroSerie: string;
+  readonly imei: string;
+  readonly revisionMaterielle: string;
+  /** 1.0.0 */
+  readonly versionLogiciel: string;
+  /** Clé publique affichée par provisionner.py (SubjectPublicKeyInfo en base64). */
+  readonly clePublique: string | null;
+  /** Bracelet à certificat (Mosquitto) seulement ; absente, le serveur retient l'empreinte de la clé publique. */
+  readonly empreinteCertificat: string | null;
+}
+
 export type ResolutionTicket = 'REPRISE_SPONTANEE' | 'RECHARGE' | 'ECHANGE' | 'RETOUR_ATELIER' | 'SANS_SUITE';
 
 export interface TicketMaintenance {
@@ -86,6 +100,11 @@ export class ClientSav {
 
   parc(statut?: StatutBraceletParc): Observable<BraceletParc[]> {
     return this.http.get<BraceletParc[]>(PARC, statut ? { params: { statut } } : {});
+  }
+
+  /** Renvoie une seule fois le code d'appairage et le jeton du QR. */
+  enregistrer(saisie: EnregistrementBracelet): Observable<CarteActivationParc> {
+    return this.http.post<CarteActivationParc>(PARC, saisie);
   }
 
   /** Consultation journalisée. */

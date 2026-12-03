@@ -112,7 +112,11 @@ public class Parc {
     public CarteActivation enregistrer(UUID agentId, Enregistrement saisie) {
         String numero = saisie.numeroSerie().trim().toUpperCase(Locale.ROOT);
         String imei = saisie.imei().replaceAll("\\s", "");
-        String certificat = empreinteCertificat(saisie.empreinteCertificat());
+        byte[] cle = clePublique(saisie.clePublique());
+        // Bracelet d'un broker à mot de passe (EMQX, ADR 0044) : pas de certificat client ; son identité au parc est
+        // l'empreinte SHA-256 de sa clé publique, qui reste unique et sert aussi à la remise en stock.
+        String certificat = saisie.empreinteCertificat() == null || saisie.empreinteCertificat().isBlank()
+                ? empreinteCle(cle) : empreinteCertificat(saisie.empreinteCertificat());
         if (!NUMERO_SERIE.matcher(numero).matches()) {
             throw invalide("Le numéro de série a la forme FG-2291.");
         }
@@ -137,7 +141,7 @@ public class Parc {
         BraceletPrepare prepare = FabriqueBracelet.preparer(numero, chiffrement.chiffrerTexte(CategorieDonnee.IMEI, imei),
                 imeiEmpreinte, saisie.revisionMaterielle(), saisie.versionLogiciel(), certificat, sha256(jetonQr),
                 empreinteCode(code), horloge.instant());
-        prepare.bracelet().enregistrerClePublique(clePublique(saisie.clePublique()));
+        prepare.bracelet().enregistrerClePublique(cle);
         bracelets.save(prepare.bracelet());
         configurations.save(prepare.configuration());
         consigner(agentId, "BRACELET_ENREGISTRE", prepare.bracelet());
@@ -281,6 +285,17 @@ public class Parc {
             somme += chiffre;
         }
         return somme % 10 == 0;
+    }
+
+    private static String empreinteCle(byte[] cle) {
+        if (cle == null) {
+            throw invalide("Indiquez la clé publique du bracelet ou l'empreinte de son certificat.");
+        }
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cle));
+        } catch (NoSuchAlgorithmException erreur) {
+            throw new IllegalStateException(erreur);
+        }
     }
 
     private static String sha256(String valeur) {

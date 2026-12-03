@@ -6,6 +6,7 @@ import { BraceletParc, ClientSav, EtatTechniqueBracelet } from 'api';
 import { FgBadge, FgBanniere, FgBouton, FgSquelette } from 'ui';
 
 import { erreurLisible, estRefus } from '../commun/acces';
+import { EnregistrementBracelet } from './enregistrement';
 import { FicheBracelet } from './fiche-bracelet';
 import { GROUPES_PARC, LIBELLES_STATUT, TONS_STATUT, contact } from './libelles';
 
@@ -16,14 +17,17 @@ import { GROUPES_PARC, LIBELLES_STATUT, TONS_STATUT, contact } from './libelles'
  */
 @Component({
   selector: 'app-parc',
-  imports: [RouterLink, FgBadge, FgBanniere, FgBouton, FgSquelette, FicheBracelet],
+  imports: [RouterLink, FgBadge, FgBanniere, FgBouton, FgSquelette, FicheBracelet, EnregistrementBracelet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="grid min-h-0 grid-cols-1 overflow-hidden rounded-xl border border-line bg-bg xl:grid-cols-[1fr_420px]">
       <div class="flex min-w-0 flex-col gap-4 border-line px-7 py-6 xl:border-r">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h1 class="m-0 font-display text-[26px] font-bold tracking-tight" i18n="@@parc.titre">Parc de bracelets</h1>
-          <button fg-button variante="secondary" type="button" [disabled]="visibles().length === 0" (click)="exporter()" i18n="@@parc.exporter">Exporter CSV</button>
+          <div class="flex flex-wrap gap-2">
+            <button fg-button variante="secondary" type="button" [disabled]="visibles().length === 0" (click)="exporter()" i18n="@@parc.exporter">Exporter CSV</button>
+            <button fg-button type="button" (click)="enregistrement.set(true)" i18n="@@parc.enregistrer">Enregistrer un bracelet</button>
+          </div>
         </div>
         @if (parc(); as tous) {
           <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5" role="group" i18n-aria-label="@@parc.filtres" aria-label="Filtrer par état">
@@ -99,6 +103,7 @@ import { GROUPES_PARC, LIBELLES_STATUT, TONS_STATUT, contact } from './libelles'
         }
       </aside>
     </div>
+    <app-enregistrement-bracelet [ouverte]="enregistrement()" (fermee)="apresEnregistrement($event)" />
   `,
   host: { class: 'contents' },
 })
@@ -132,6 +137,18 @@ export class Parc {
 
   constructor() {
     this.charger();
+  }
+
+  /** Feuille « Enregistrer un bracelet » ouverte. */
+  protected readonly enregistrement = signal(false);
+
+  /** Le parc se recharge et la fiche du nouveau bracelet s'ouvre à côté. */
+  protected apresEnregistrement(numero: string | null): void {
+    this.enregistrement.set(false);
+    if (numero) {
+      this.charger();
+      void this.router.navigate(['/sav/parc', numero]);
+    }
   }
 
   /** Un second appui sur le même indicateur lève le filtre. */

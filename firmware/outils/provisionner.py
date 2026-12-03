@@ -8,7 +8,8 @@ broker, l'APN de l'opérateur et le numéro de la passerelle SMS. Elle s'écrit 
     STM32_Programmer_CLI -c port=SWD mode=UR -w config-FG-2291.bin 0x080FE000 -v
 
 Le script affiche aussi la clé publique du bracelet (SubjectPublicKeyInfo en base64) à enregistrer au parc
-(champ « clePublique ») : la plateforme en a besoin pour vérifier les SMS de repli.
+(console > Parc de bracelets > Enregistrer un bracelet, champ « Clé publique du bracelet ») : la plateforme en
+a besoin pour vérifier les SMS de repli ; pour un bracelet à mot de passe, elle sert aussi d'identité au parc.
 
 Exemple, avec les certificats de développement (infra/generer-certificats-dev.sh FG-2291) :
     python firmware/outils/provisionner.py --identifiant FG-2291 \\
@@ -136,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     page, spki = construire(args)
     args.sortie.write_bytes(page)
     print(f'page écrite : {args.sortie} ({len(page)} octets)')
-    print(f'clé publique à enregistrer au parc (clePublique) : {spki}')
+    print(f'clé publique à enregistrer au parc (console > Parc de bracelets > Enregistrer un bracelet) : {spki}')
     print(f'écriture : STM32_Programmer_CLI -c port=SWD mode=UR -w {args.sortie} 0x080FE000 -v')
     return 0
 

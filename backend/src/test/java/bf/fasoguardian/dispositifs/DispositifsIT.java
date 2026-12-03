@@ -256,6 +256,27 @@ class DispositifsIT extends TestIntegration {
                 Integer.class, carte.code().replace("-", ""))).isZero();
     }
 
+    @Test
+    void unBraceletABrokerAMotDePasseSEnregistreAvecSaSeuleClePublique() throws Exception {
+        java.security.KeyPairGenerator generateur = java.security.KeyPairGenerator.getInstance("EC");
+        generateur.initialize(new java.security.spec.ECGenParameterSpec("secp256r1"));
+        byte[] spki = generateur.generateKeyPair().getPublic().getEncoded();
+        String cle = java.util.Base64.getEncoder().encodeToString(spki);
+        String numero = "FG-" + SUITE.incrementAndGet();
+
+        json(post("/api/v1/console/parc"), "{\"numeroSerie\":\"" + numero + "\",\"imei\":\"" + imeiAleatoire()
+                + "\",\"revisionMaterielle\":\"V1\",\"versionLogiciel\":\"1.0.0\",\"clePublique\":\"" + cle + "\"}", jetonSav)
+                .andExpect(status().isCreated());
+        // L'empreinte retenue au parc est celle de la clé publique.
+        String attendue = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(spki));
+        assertThat(jdbc.queryForObject("SELECT empreinte_certificat FROM dispositifs.bracelet WHERE numero_serie = ?",
+                String.class, numero)).isEqualTo(attendue);
+        // Ni clé ni empreinte : refus.
+        json(post("/api/v1/console/parc"), "{\"numeroSerie\":\"FG-" + SUITE.incrementAndGet() + "\",\"imei\":\""
+                + imeiAleatoire() + "\",\"revisionMaterielle\":\"V1\",\"versionLogiciel\":\"1.0.0\"}", jetonSav)
+                .andExpect(status().isBadRequest());
+    }
+
     // -------------------------------------------------------------------- aides
 
     private Carte enregistrer() throws Exception {

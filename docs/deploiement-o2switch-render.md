@@ -802,9 +802,58 @@ Recommence **+ New monitor**, type **HTTP(s)**, intervalle 5 minutes, ton courri
 Dans l'application Parents, ajoute un enfant de test (prénom fictif) avec une photo, puis ouvre sa fiche : la photo
 s'affiche.
 
-### 11.4 Un bracelet simulé qui se connecte au relais
+### 11.4 Créer ton compte d'atelier (rôle SAV)
 
-On fait parler un **faux bracelet**, lancé depuis ton ordinateur, au vrai relais EMQX.
+L'écran qui enregistre les bracelets est réservé au rôle **SAV** (service après-vente et atelier). Par sécurité,
+un administrateur ne peut pas se donner lui-même des droits : tu crées donc un **second compte**, pour l'atelier.
+
+1. Console (connecté en administrateur) > menu **Agents et rôles** > bouton **Ajouter un agent**.
+2. **Identifiant** : par exemple `rachid.atelier`. **Mot de passe provisoire** : 12 caractères au moins (commande
+   de l'étape 4.4), enregistré dans le gestionnaire sous **« FasoGuardian – console atelier »**.
+3. **Rôles** : coche **SAV** seulement. Clique sur **Créer l'agent**.
+4. Déconnecte-toi, puis reconnecte-toi avec `rachid.atelier`. Comme pour l'administrateur, la console demande
+   d'activer la double authentification : dans ton application d'authentification, **ajoute un second compte** en
+   scannant le nouveau QR code.
+5. Dans le menu, tu vois maintenant **Parc de bracelets**.
+
+### 11.5 Enregistrer le bracelet d'essai au parc
+
+Le faux bracelet `FG-DEV-0001` doit être inscrit au parc, comme un vrai.
+
+1. Il lui faut une **clé publique**. Dans PowerShell (dans le dossier du projet), colle cette commande : elle en
+   fabrique une et l'affiche (une longue ligne qui commence par `MFkw`) :
+
+   ```powershell
+   node -e "const c=require('crypto');console.log(c.generateKeyPairSync('ec',{namedCurve:'P-256'}).publicKey.export({type:'spki',format:'der'}).toString('base64'))"
+   ```
+
+2. Console (compte atelier) > **Parc de bracelets** > bouton **Enregistrer un bracelet** (en haut à droite). Une
+   fenêtre s'ouvre. Remplis :
+   - **Numéro gravé** : `FG-DEV-0001` ;
+   - **IMEI du modem** : `490154203237518` (un numéro d'essai valide ; un vrai bracelet a le sien) ;
+   - **Révision matérielle** : laisse **V1** ;
+   - **Version du logiciel** : laisse `1.0.0` ;
+   - **Clé publique du bracelet** : colle la ligne affichée à l'étape 1 ;
+   - ne déplie pas « Bracelet à certificat ».
+3. Clique sur **Ajouter au parc**.
+4. La fenêtre affiche la **carte d'activation** : le **code d'appairage** (de la forme `K7QF-2M9P`) et le **jeton du
+   QR**. ⚠️ Ils ne s'affichent **qu'une fois**. Clique sur **Copier les deux valeurs** et colle-les dans ton
+   gestionnaire (« FasoGuardian – carte FG-DEV-0001 »). Puis **J'ai noté, terminer**.
+5. Le bracelet apparaît dans la liste, à l'état **En stock**, et sa fiche s'ouvre à droite.
+
+❌ **Si un message rouge apparaît** : « Le numéro de série a la forme FG-2291 » (numéro mal tapé), « L'IMEI compte
+15 chiffres » (IMEI mal recopié), « La clé publique… n'est pas une clé EC » (ligne incomplète : recopie-la en
+entier), « déjà au parc » (ce bracelet, cet IMEI ou cette clé sont déjà enregistrés).
+
+### 11.6 Appairer le bracelet à l'enfant de test
+
+1. Sur ton téléphone, dans l'application Parents, ouvre la fiche de l'enfant de test et choisis d'**associer un
+   bracelet**.
+2. Tape le **code d'appairage** noté en 11.5. Le bracelet est associé à l'enfant.
+
+### 11.7 Un bracelet simulé qui envoie des positions
+
+On fait parler le **faux bracelet**, lancé depuis ton ordinateur, au vrai relais EMQX.
 
 1. Crée un fichier texte `C:\Users\rachi\bracelets.properties` (Bloc-notes > Fichier > Enregistrer sous, type
    « Tous les fichiers »), contenant **une seule ligne** :
@@ -819,11 +868,8 @@ On fait parler un **faux bracelet**, lancé depuis ton ordinateur, au vrai relai
 3. Tu dois lire `1 bracelet(s) connecté(s) à ssl://...`. Le faux bracelet envoie une position chaque minute
    pendant 10 minutes.
 4. Dans EMQX > **Overview**, le nombre de connexions passe à **2** (le serveur et le faux bracelet).
-
-⚠️ **Limite actuelle** : la position n'apparaîtra pas encore dans l'application Parents. Pour cela, le bracelet doit
-d'abord être **enregistré au parc** puis **appairé** à l'enfant, et la console n'a pas encore d'écran pour
-enregistrer un bracelet (le serveur le permet, mais seulement par programme). C'est le prochain élément que je dois
-ajouter ; cet essai vérifie déjà que le relais, les comptes et les règles d'accès fonctionnent.
+5. Dans l'application Parents, ouvre l'enfant de test : sa position apparaît sur la carte (elle se met à jour chaque
+   minute). Dans la console, la fiche de `FG-DEV-0001` passe à l'état **Actif**.
 
 ❌ **Si tu lis** `L'utilisateur n'est pas autorisé à se connecter` : le mot de passe du fichier ne correspond pas au
 compte `FG-DEV-0001` d'EMQX. **Si tu lis** `java n'est pas reconnu` ou que le fichier `.jar` est introuvable :
@@ -832,7 +878,10 @@ dis-le-moi, je le préparerai.
 ✅ **Vérification de l'étape 11**
 - ☐ Connexion à la console avec double authentification ; variables `FG_ADMIN_…` supprimées de Render.
 - ☐ Inscription terminée grâce au code transmis depuis la console.
-- ☐ Le bracelet simulé se connecte ; EMQX affiche 2 connexions.
+- ☐ Compte atelier (rôle SAV) créé, avec sa double authentification.
+- ☐ `FG-DEV-0001` enregistré au parc ; sa carte d'activation notée dans le gestionnaire.
+- ☐ Bracelet appairé à l'enfant de test.
+- ☐ Le bracelet simulé se connecte (EMQX affiche 2 connexions) et sa position apparaît dans l'application Parents.
 
 ---
 
@@ -875,14 +924,18 @@ Comment faire, à chaque fois qu'une famille attend un code :
    python firmware/outils/provisionner.py --identifiant FG-2291 --autorite C:\Users\rachi\Desktop\FasoGuardian\EMQX\emqxsl-ca.crt --cle bracelet-FG-2291.key --mot-de-passe "LE_MOT_DE_PASSE" --cle-plateforme commandes-publique.pem --cle-publication ota-publique.pem --hote ab12cd34.ala.eu-central-1.emqxsl.com --port 8883 --apn internet --sortie config-FG-2291.bin
    ```
 
-   Le programme affiche une **clé publique** : enregistre-la dans le gestionnaire (« FasoGuardian – clé publique
-   FG-XXXX »). Elle servira à l'enregistrement du bracelet au parc (écran de la console à ajouter, voir 11.4).
+   Le programme affiche une **clé publique** (ligne « clé publique à enregistrer au parc ») : copie-la, elle sert à
+   l'étape 6.
 3. **Écriture dans la carte** : branche la sonde de programmation et lance la commande affichée par le programme
    (elle commence par `STM32_Programmer_CLI`).
 4. **Supprime** ensuite le fichier `config-FG-2291.bin` : il contient le mot de passe et la clé du bracelet.
 5. Allume le bracelet : dans EMQX > **Overview**, le nombre de connexions augmente d'une unité.
-6. Enregistrement au parc et appairage à l'enfant : dès que l'écran d'enregistrement existera dans la console
-   (voir 11.4). La procédure sera ajoutée ici.
+6. **Enregistrement au parc** : console (compte atelier) > **Parc de bracelets** > **Enregistrer un bracelet**,
+   exactement comme en 11.5, avec le vrai numéro gravé, le vrai **IMEI** (15 chiffres, sur l'étiquette du module
+   A7670E de la carte) et la clé publique de l'étape 2. Note la carte d'activation affichée.
+7. **Carte d'activation** : imprime le **code d'appairage** sur la carte remise à la famille ; le QR gravé sur le
+   bracelet ouvre `https://fasoguardian.ist-club.bf/q/` suivi du **jeton du QR**.
+8. La famille associe le bracelet depuis l'application Parents avec ce code (comme en 11.6).
 
 ---
 
