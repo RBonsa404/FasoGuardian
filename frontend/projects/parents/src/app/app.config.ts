@@ -4,7 +4,7 @@ import localeFr from '@angular/common/locales/fr';
 import { ApplicationConfig, LOCALE_ID, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 
-import { intercepteurJeton } from 'api';
+import { intercepteurJeton, intercepteurOrigineApi } from 'api';
 import { Theme } from 'ui';
 
 import { routes } from './app.routes';
@@ -24,6 +24,7 @@ export const appConfig: ApplicationConfig = {
     // Fondu court d'un écran à l'autre (mouvement.css) ; « réduire les animations » le coupe.
     provideRouter(routes, withComponentInputBinding(), withViewTransitions({ skipInitialTransition: true })),
     // Lectures gardées et file hors ligne enveloppent le jeton : une action gardée repart avec un jeton frais.
-    provideHttpClient(withInterceptors([intercepteurEtatReseau, intercepteurLecturesLocales, intercepteurHorsLigne, intercepteurJeton])),
+    // L'origine de l'API vient en dernier : les autres intercepteurs reconnaissent les adresses relatives.
+    provideHttpClient(withInterceptors([intercepteurEtatReseau, intercepteurLecturesLocales, intercepteurHorsLigne, intercepteurJeton, intercepteurOrigineApi])),
   ],
 };

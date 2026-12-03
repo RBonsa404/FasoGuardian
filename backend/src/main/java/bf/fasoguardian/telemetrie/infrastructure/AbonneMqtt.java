@@ -44,7 +44,7 @@ public class AbonneMqtt implements MqttCallbackExtended {
     });
     private MqttAsyncClient client;
 
-    /** @param tls fabrique de connexions TLS à authentification mutuelle, ou {@code null} pour un broker d'essai */
+    /** @param tls fabrique de connexions TLS (avec ou sans certificat client), ou {@code null} pour un broker d'essai */
     public AbonneMqtt(ProprietesMqtt proprietes, SSLSocketFactory tls, ReceptionMessages reception) {
         this.proprietes = proprietes;
         this.tls = tls;
@@ -96,6 +96,10 @@ public class AbonneMqtt implements MqttCallbackExtended {
         if (tls != null) {
             options.setSocketFactory(tls);
             options.setHttpsHostnameVerificationEnabled(true);
+        }
+        if (proprietes.motDePasseClient()) {
+            options.setUserName(proprietes.utilisateur());
+            options.setPassword(proprietes.motDePasse().toCharArray());
         }
         try {
             client.connect(options).waitForCompletion(15_000);

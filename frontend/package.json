@@ -12,6 +12,7 @@
     "importer:design": "node tools/importer-design.mjs",
     "build:parents": "ng build parents && node tools/generer-precache.mjs",
     "build:tout": "ng build ui && ng build api && npm run build:parents && ng build public-qr && ng build console && ng build site",
+    "build:o2switch": "npm run build:tout && node tools/preparer-o2switch.mjs",
     "budgets": "node tools/verifier-budgets.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "gabarit:qr": "ng build public-qr && node tools/gabarit-qr.mjs",

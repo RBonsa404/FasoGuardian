@@ -113,6 +113,8 @@ const ACTIONS: Record<string, string> = {
   SIGNALEMENT_CONSULTE_PAR_LES_FDS: $localize`:@@audit.action.SIGNALEMENT_CONSULTE_PAR_LES_FDS:Signalement consulté par les forces de sécurité`,
   SIGNALEMENT_OUVERT: $localize`:@@audit.action.SIGNALEMENT_OUVERT:Signalement de disparition ouvert`,
   SMS_BRACELET_REJETE: $localize`:@@audit.action.SMS_BRACELET_REJETE:SMS de bracelet rejeté`,
+  SMS_MANUELS_CONSULTES: $localize`:@@audit.action.SMS_MANUELS_CONSULTES:Messages à transmettre consultés`,
+  SMS_MANUEL_TRANSMIS: $localize`:@@audit.action.SMS_MANUEL_TRANSMIS:Message transmis à la main`,
   SUIVI_BRACELET_CLOS: $localize`:@@audit.action.SUIVI_BRACELET_CLOS:Suivi du bracelet clos`,
   SUIVI_RAPPROCHE_ACTIVE: $localize`:@@audit.action.SUIVI_RAPPROCHE_ACTIVE:Suivi rapproché activé`,
   SUIVI_RAPPROCHE_ARRETE: $localize`:@@audit.action.SUIVI_RAPPROCHE_ARRETE:Suivi rapproché arrêté`,

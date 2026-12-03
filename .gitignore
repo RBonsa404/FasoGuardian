@@ -36,3 +36,10 @@ firmware/**/Release/
 .DS_Store
 Thumbs.db
 *.log
+firmware/ports/stm32u5/tiers/
+firmware/ports/stm32u5/build/
+firmware/**/__pycache__/
+config-*.bin
+materiel/boitier-v1/sortie/assemblage.step
+materiel/boitier-v1/sortie/*.svg
+materiel/boitier-v1/__pycache__/

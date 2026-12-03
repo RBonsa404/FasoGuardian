@@ -44,7 +44,7 @@ lancer_serveur() {
   (cd "$RACINE/backend" && ./mvnw -B -q package -DskipTests)
   (
     set -a && . "$ENV" && set +a
-    export FG_DB_URL="jdbc:postgresql://localhost:55432/fasoguardian" FG_SMS_ADAPTATEUR=bac-a-sable SPRING_PROFILES_ACTIVE=dev
+    export FG_DB_URL="jdbc:postgresql://localhost:${FG_PILE_PORT_BASE:-55432}/fasoguardian" FG_SMS_ADAPTATEUR=bac-a-sable SPRING_PROFILES_ACTIVE=dev
     export FG_MQTT_URL="ssl://localhost:${FG_MQTT_PORT:-8883}" FG_MQTT_AUTORITE="$RACINE/infra/certs/ca.crt" \
       FG_MQTT_CERTIFICAT="$RACINE/infra/certs/serveur.crt" FG_MQTT_CLE="$RACINE/infra/certs/serveur.key"
     nohup "${JAVA_HOME:?JAVA_HOME doit pointer sur un JDK 21}/bin/java" -jar "$RACINE"/backend/target/fasoguardian-backend-*.jar \
@@ -66,7 +66,7 @@ case "${1:-}" in
       echo "FG_DB_NAME=fasoguardian"
       echo "FG_DB_USER=fasoguardian"
       echo "FG_DB_PASSWORD=$(openssl rand -hex 16)"
-      echo "FG_DB_PORT=55432"
+      echo "FG_DB_PORT=${FG_PILE_PORT_BASE:-55432}"
       echo "FG_GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)"
       # Alertes d'exploitation : la pile d'essai ne lance pas Alertmanager, ces valeurs ne servent qu'à Compose.
       # Noms de la plateforme : la pile d'essai ne lance pas le proxy, ces valeurs ne servent qu'à Compose.

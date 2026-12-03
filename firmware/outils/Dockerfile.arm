@@ -1,0 +1,10 @@
+# Chaîne de compilation du logiciel du bracelet (STM32U585, Cortex-M33), pour un poste sans compilateur ARM :
+#   docker build -t fasoguardian-firmware-arm -f firmware/outils/Dockerfile.arm firmware/outils
+#   docker run --rm -v "$PWD/firmware:/src" -w /src fasoguardian-firmware-arm make -C ports/stm32u5
+# Les bibliothèques de ST, de FreeRTOS et micro-ecc sont récupérées par ports/stm32u5/dependances.sh, à des
+# versions figées.
+FROM debian:12-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi make git ca-certificates \
+      gcc libc6-dev python3 python3-cryptography \
+ && rm -rf /var/lib/apt/lists/*

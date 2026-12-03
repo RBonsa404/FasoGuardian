@@ -15,6 +15,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -28,7 +29,8 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
 /**
  * Simulateur de bracelets FasoGuardian : chaque bracelet se connecte au broker en TLS mutuel avec son
- * propre certificat, publie sa télémétrie sur fg/{deviceId}/telemetry (QoS 1) et obéit aux commandes signées
+ * propre certificat (Mosquitto de l'équipe) ou, avec {@code --mots-de-passe}, en TLS avec son identifiant et son
+ * mot de passe MQTT (broker en ligne de type EMQX Serverless, ADR 0044), publie sa télémétrie sur fg/{deviceId}/telemetry (QoS 1) et obéit aux commandes signées
  * reçues sur fg/{deviceId}/cmd, qu'il accuse sur fg/{deviceId}/ack.
  *
  * <p>Les commandes sont vérifiées comme le fera le logiciel embarqué : sans la clé publique de la plateforme
@@ -39,7 +41,12 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
  * java -jar fasoguardian-simulateur.jar --broker=ssl://localhost:8883 --certificats=infra/certs \
  *      --bracelets=FG-DEV-0001,FG-DEV-0002 --intervalle=PT5M [--duree=PT10M] \
  *      [--cle-plateforme=infra/certs/commandes-publique.pem] [--cle-ota=infra/certs/ota-publique.pem]
+ *
+ * java -jar fasoguardian-simulateur.jar --broker=ssl://xxxx.emqxsl.com:8883 --mots-de-passe=bracelets.properties  *      --bracelets=FG-DEV-0001 [--autorite=emqxsl-ca.crt]
  * </pre>
+ *
+ * <p>Le fichier des mots de passe associe chaque identifiant de bracelet à son mot de passe MQTT
+ * ({@code FG-DEV-0001=...}) ; il ne doit jamais entrer dans le dépôt.
  */
 public final class Simulateur {
 
@@ -81,6 +88,8 @@ public final class Simulateur {
         long graine = Long.parseLong(options.getOrDefault("graine", "20261007"));
         PublicKey clePlateforme = options.containsKey("cle-plateforme") ? lireClePublique(Path.of(options.get("cle-plateforme"))) : null;
         PublicKey clePublication = options.containsKey("cle-ota") ? lireClePublique(Path.of(options.get("cle-ota"))) : null;
+        Properties motsDePasse = options.containsKey("mots-de-passe") ? lireMotsDePasse(Path.of(options.get("mots-de-passe"))) : null;
+        Path autorite = options.containsKey("autorite") ? Path.of(options.get("autorite")) : null;
 
         ScheduledExecutorService planificateur = Executors.newScheduledThreadPool(2);
         List<Connexion> connexions = new ArrayList<>();
@@ -88,7 +97,7 @@ public final class Simulateur {
 
         for (String identifiant : identifiants) {
             BraceletSimule bracelet = new BraceletSimule(identifiant.trim(), graine);
-            MqttClient client = connecter(broker, certificats, bracelet);
+            MqttClient client = connecter(broker, certificats, motsDePasse, autorite, bracelet);
             Connexion connexion = new Connexion(bracelet, client, new VerificateurCommandes(bracelet.identifiant(), clePlateforme),
                     clePublication);
             client.subscribe(topic(bracelet.identifiant(), "cmd"), QOS,
@@ -132,14 +141,27 @@ public final class Simulateur {
         }
     }
 
-    private static MqttClient connecter(String broker, Path certificats, BraceletSimule bracelet) throws Exception {
+    private static MqttClient connecter(String broker, Path certificats, Properties motsDePasse, Path autorite,
+            BraceletSimule bracelet) throws Exception {
         String id = bracelet.identifiant();
         MqttConnectOptions options = new MqttConnectOptions();
         options.setCleanSession(false);
         options.setAutomaticReconnect(true);
         options.setKeepAliveInterval(120);
-        options.setSocketFactory(ContexteTls.pour(certificats.resolve("ca.crt"),
-                certificats.resolve("bracelet-" + id + ".crt"), certificats.resolve("bracelet-" + id + ".key")));
+        if (motsDePasse == null) {
+            options.setSocketFactory(ContexteTls.pour(certificats.resolve("ca.crt"),
+                    certificats.resolve("bracelet-" + id + ".crt"), certificats.resolve("bracelet-" + id + ".key")));
+        } else {
+            String motDePasse = motsDePasse.getProperty(id);
+            if (motDePasse == null || motDePasse.isBlank()) {
+                throw new IllegalArgumentException("Pas de mot de passe MQTT pour " + id + " dans le fichier --mots-de-passe");
+            }
+            if (broker.startsWith("ssl://")) {
+                options.setSocketFactory(ContexteTls.sansCertificatClient(autorite));
+            }
+            options.setUserName(id);
+            options.setPassword(motDePasse.toCharArray());
+        }
         // Dernière volonté : le broker annonce la déconnexion du bracelet (REQ-SYS-012).
         options.setWill(topic(id, "status"), bracelet.etat(false).getBytes(StandardCharsets.UTF_8), QOS, true);
 
@@ -147,6 +169,14 @@ public final class Simulateur {
         client.connect(options);
         client.publish(topic(id, "status"), bracelet.etat(true).getBytes(StandardCharsets.UTF_8), QOS, true);
         return client;
+    }
+
+    private static Properties lireMotsDePasse(Path fichier) throws java.io.IOException {
+        Properties motsDePasse = new Properties();
+        try (var lecteur = java.nio.file.Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+            motsDePasse.load(lecteur);
+        }
+        return motsDePasse;
     }
 
     /** Vérifie la commande, l'accuse (ou signale son rejet), puis l'applique. */

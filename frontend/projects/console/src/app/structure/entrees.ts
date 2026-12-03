@@ -20,6 +20,7 @@ export const ENTREES: readonly Entree[] = [
   { libelle: $localize`:@@nav.muets:Bracelets muets`, icone: 'hors-ligne', lien: '/sav/muets', role: 'SAV' },
   { libelle: $localize`:@@nav.ota:Campagnes OTA`, icone: 'charge', lien: '/sav/ota', role: 'SAV' },
   { libelle: $localize`:@@nav.agents:Agents et rôles`, icone: 'agent', lien: '/admin/agents', role: 'ADMIN' },
+  { libelle: $localize`:@@nav.messages:Messages à transmettre`, icone: 'sms-secours', lien: '/admin/messages', role: 'ADMIN' },
   { libelle: $localize`:@@nav.audit:Journal d'audit`, icone: 'audit', lien: '/admin/audit', role: 'ADMIN' },
   { libelle: $localize`:@@nav.conformite:Conformité CIL`, icone: 'cadenas', lien: '/conformite', role: 'ADMIN' },
   { libelle: $localize`:@@nav.supervision:Supervision`, icone: 'historique', lien: '/admin/supervision', role: 'ADMIN' },

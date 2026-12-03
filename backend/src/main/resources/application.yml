@@ -36,7 +36,8 @@ spring:
       republish-outstanding-events-on-restart: true
 
 server:
-  port: ${FG_SERVER_PORT:8080}
+  # PORT : variable posée par les hébergeurs de conteneurs (Render).
+  port: ${FG_SERVER_PORT:${PORT:8080}}
   shutdown: graceful
   forward-headers-strategy: framework
 
@@ -44,7 +45,8 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,prometheus
+        # « health » seul quand le serveur est exposé sans proxy devant lui (Render) : les métriques ne sortent pas.
+        include: ${FG_ACTUATOR_EXPOSITION:health,prometheus}
   endpoint:
     health:
       probes:
@@ -60,6 +62,11 @@ springdoc:
 # Une clé = 32 octets en base64 (openssl rand -base64 32). Pour une rotation, ajouter la version 2 et
 # conserver la version 1 tant que des données chiffrées avec elle subsistent.
 fasoguardian:
+  web:
+    # Origines de l'application Parents et de la console quand elles sont servies sous un autre nom que l'API
+    # (ex. https://fasoguardian.ist-club.bf) ; vides derrière le proxy nginx, qui sert tout sous le même nom.
+    origine-parents: ${FG_ORIGINE_PARENTS:}
+    origine-console: ${FG_ORIGINE_CONSOLE:}
   supervision:
     # Capacité du volume qui porte la base (ex. 50GB), pour que l'écran 72 rapporte son occupation à l'objectif
     # de 70 % de FG-DOC-06 ; sans elle, l'écran montre la seule taille de la base.
@@ -83,6 +90,9 @@ fasoguardian:
     autorite: ${FG_MQTT_AUTORITE:}
     certificat: ${FG_MQTT_CERTIFICAT:}
     cle: ${FG_MQTT_CLE:}
+    # Broker en ligne sans certificat client (EMQX Serverless) : identifiant et mot de passe du serveur.
+    utilisateur: ${FG_MQTT_UTILISATEUR:}
+    mot-de-passe: ${FG_MQTT_MOT_DE_PASSE:}
     identifiant-client: ${FG_MQTT_IDENTIFIANT_CLIENT:serveur-fasoguardian-1}
     groupe: ${FG_MQTT_GROUPE:fg-serveur}
   amorcage:
@@ -126,8 +136,14 @@ fasoguardian:
       # Délai au bout duquel le bac à sable répond lui-même à une demande (PT5S) ; vide : il ne répond pas.
       validation-apres: ${FG_PAIEMENTS_VALIDATION_APRES:}
   sms:
-    # Adaptateur SMS : « bac-a-sable » tant que l'agrégateur n'est pas choisi.
+    # Adaptateur SMS : « manuel » (rien ne part : l'administrateur lit les messages dans la console et les transmet
+    # lui-même), « brevo » (envoi réel, crédits payants), « bac-a-sable » (développement et tests).
     adaptateur: ${FG_SMS_ADAPTATEUR:}
+    brevo:
+      # Clé d'API Brevo (Brevo > SMTP et API > Clés API) ; l'envoi consomme des crédits SMS achetés chez Brevo.
+      cle-api: ${FG_BREVO_CLE_API:}
+      # Nom d'expéditeur affiché : 11 caractères alphanumériques au plus.
+      expediteur: ${FG_BREVO_EXPEDITEUR:FasoGuard}
     # Secret partagé avec la passerelle qui remet les SMS de repli des bracelets ; vide : canal fermé.
     secret-passerelle: ${FG_SMS_SECRET_PASSERELLE:}
   lorawan:

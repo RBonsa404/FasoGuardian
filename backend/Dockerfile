@@ -13,4 +13,8 @@ USER fasoguardian
 WORKDIR /application
 COPY --from=construction /source/target/fasoguardian-backend-*.jar serveur.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "serveur.jar"]
+# Réglages par défaut pour un petit conteneur (Render gratuit : 512 Mo, 0,1 processeur) : ramasse-miettes série,
+# piles réduites, compilation C1 seule (démarrage plus rapide), arrêt franc si la mémoire manque. JAVA_OPTS les
+# remplace entièrement si besoin.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar serveur.jar"]

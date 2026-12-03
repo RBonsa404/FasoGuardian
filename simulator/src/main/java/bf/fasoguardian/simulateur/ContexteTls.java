@@ -25,6 +25,24 @@ final class ContexteTls {
     private ContexteTls() {
     }
 
+    /**
+     * Contexte sans certificat client, pour un broker qui authentifie par mot de passe (EMQX Serverless) :
+     * sans autorité donnée, ce sont les autorités connues de Java qui valident le certificat du broker.
+     */
+    static SSLSocketFactory sansCertificatClient(Path autorite) throws IOException, GeneralSecurityException {
+        if (autorite == null) {
+            return (SSLSocketFactory) SSLSocketFactory.getDefault();
+        }
+        KeyStore confiance = KeyStore.getInstance(KeyStore.getDefaultType());
+        confiance.load(null, null);
+        confiance.setCertificateEntry("autorite", lireCertificat(CertificateFactory.getInstance("X.509"), autorite));
+        TrustManagerFactory gestionnaireDeConfiance = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        gestionnaireDeConfiance.init(confiance);
+        SSLContext contexte = SSLContext.getInstance("TLS");
+        contexte.init(null, gestionnaireDeConfiance.getTrustManagers(), null);
+        return contexte.getSocketFactory();
+    }
+
     static SSLSocketFactory pour(Path autorite, Path certificat, Path cle) throws IOException, GeneralSecurityException {
         CertificateFactory fabrique = CertificateFactory.getInstance("X.509");
 

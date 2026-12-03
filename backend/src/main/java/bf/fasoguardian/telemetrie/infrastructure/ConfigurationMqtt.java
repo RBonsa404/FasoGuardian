@@ -14,9 +14,11 @@ import java.security.cert.CertificateFactory;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 
+import javax.net.ssl.KeyManager;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 
 import bf.fasoguardian.telemetrie.application.ReceptionMessages;
@@ -30,8 +32,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 
 /**
- * Branche le serveur sur le broker MQTT lorsque son adresse est configurée. Hors des profils dev et test,
- * seule une connexion TLS à authentification mutuelle est admise (REQ-SYS : échanges bracelets–plateforme).
+ * Branche le serveur sur le broker MQTT lorsque son adresse est configurée. Hors des profils dev et test, seule une
+ * connexion TLS authentifiée est admise (REQ-SYS : échanges bracelets–plateforme) : certificat client (Mosquitto de
+ * l'équipe) ou identifiant et mot de passe (broker en ligne, ADR 0044).
  */
 @Configuration
 @EnableConfigurationProperties(ProprietesMqtt.class)
@@ -45,6 +48,10 @@ class ConfigurationMqtt {
         if (!proprietes.chiffre() && !environnement.acceptsProfiles(Profiles.of("dev", "test"))) {
             throw new IllegalStateException("fasoguardian.mqtt.url doit être une adresse ssl:// hors des profils dev et test");
         }
+        if (proprietes.chiffre() && !proprietes.certificatClient() && !proprietes.motDePasseClient()) {
+            throw new IllegalStateException(
+                    "Broker MQTT chiffré : fournir certificat et clé du serveur, ou identifiant et mot de passe");
+        }
         return new AbonneMqtt(proprietes, proprietes.chiffre() ? tls(proprietes) : null, reception);
     }
 
@@ -53,23 +60,31 @@ class ConfigurationMqtt {
         return () -> abonne.connecte() ? Health.up().build() : Health.down().withDetail("broker", "injoignable").build();
     }
 
-    private static SSLSocketFactory tls(ProprietesMqtt proprietes) throws IOException, GeneralSecurityException {
+    static SSLSocketFactory tls(ProprietesMqtt proprietes) throws IOException, GeneralSecurityException {
         CertificateFactory fabrique = CertificateFactory.getInstance("X.509");
-        KeyStore confiance = KeyStore.getInstance(KeyStore.getDefaultType());
-        confiance.load(null, null);
-        confiance.setCertificateEntry("autorite", certificat(fabrique, proprietes.autorite()));
-        TrustManagerFactory gestionConfiance = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-        gestionConfiance.init(confiance);
+        TrustManager[] confiance = null; // null : autorités connues de Java (broker à certificat public)
+        if (ProprietesMqtt.renseigne(proprietes.autorite())) {
+            KeyStore magasin = KeyStore.getInstance(KeyStore.getDefaultType());
+            magasin.load(null, null);
+            magasin.setCertificateEntry("autorite", certificat(fabrique, proprietes.autorite()));
+            TrustManagerFactory gestionConfiance = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            gestionConfiance.init(magasin);
+            confiance = gestionConfiance.getTrustManagers();
+        }
 
-        KeyStore identite = KeyStore.getInstance(KeyStore.getDefaultType());
-        identite.load(null, null);
-        identite.setKeyEntry("serveur", cle(proprietes.cle()), new char[0],
-                new Certificate[] {certificat(fabrique, proprietes.certificat())});
-        KeyManagerFactory gestionCles = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-        gestionCles.init(identite, new char[0]);
+        KeyManager[] identite = null; // null : pas de certificat client (authentification par mot de passe)
+        if (proprietes.certificatClient()) {
+            KeyStore magasin = KeyStore.getInstance(KeyStore.getDefaultType());
+            magasin.load(null, null);
+            magasin.setKeyEntry("serveur", cle(proprietes.cle()), new char[0],
+                    new Certificate[] {certificat(fabrique, proprietes.certificat())});
+            KeyManagerFactory gestionCles = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            gestionCles.init(magasin, new char[0]);
+            identite = gestionCles.getKeyManagers();
+        }
 
         SSLContext contexte = SSLContext.getInstance("TLS");
-        contexte.init(gestionCles.getKeyManagers(), gestionConfiance.getTrustManagers(), null);
+        contexte.init(identite, confiance, null);
         return contexte.getSocketFactory();
     }
 

@@ -46,6 +46,11 @@ export const routes: Routes = [
         canActivate: [roleRequis('ADMIN')],
         loadComponent: () => import('./admin/parametres').then((m) => m.Parametres),
       },
+      {
+        path: 'admin/messages',
+        canActivate: [roleRequis('ADMIN')],
+        loadComponent: () => import('./admin/messages').then((m) => m.Messages),
+      },
       { path: 'admin/audit', canActivate: [roleRequis('ADMIN')], loadComponent: () => import('./admin/audit').then((m) => m.Audit) },
       {
         path: 'conformite',

@@ -12,6 +12,9 @@
  * seulement un titre, une phrase et le chemin de l'application à ouvrir.
  */
 
+// Origine du serveur d'API quand il a son propre nom ; renseignée au déploiement (preparer-o2switch.mjs), vide sinon.
+const API = '';
+
 const CACHE = 'fasoguardian-parents-v1';
 /**
  * Portée du service worker : la racine de l'application, « /app/ » en production, « / » en développement. Tous
@@ -136,7 +139,7 @@ self.addEventListener('push', (evenement) => {
   });
   // Accusé de livraison : sans lui, le serveur double la notification par SMS au bout de 60 secondes.
   const accuse = message.id
-    ? fetch(`/api/v1/public/notifications/${encodeURIComponent(message.id)}/accuse`, { method: 'POST', keepalive: true }).catch(() => undefined)
+    ? fetch(`${API}/api/v1/public/notifications/${encodeURIComponent(message.id)}/accuse`, { method: 'POST', keepalive: true }).catch(() => undefined)
     : Promise.resolve();
   evenement.waitUntil(Promise.all([affichage, accuse]));
 });

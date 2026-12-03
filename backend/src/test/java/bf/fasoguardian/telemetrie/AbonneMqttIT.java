@@ -43,7 +43,7 @@ class AbonneMqttIT {
     static void demarrer() throws MqttException {
         broker.start();
         String url = "tcp://" + broker.getHost() + ":" + broker.getMappedPort(1883);
-        abonne = new AbonneMqtt(new ProprietesMqtt(url, null, null, null, "serveur-essai", "fg-serveur"), null,
+        abonne = new AbonneMqtt(new ProprietesMqtt(url, null, null, null, null, null, "serveur-essai", "fg-serveur"), null,
                 (flux, appareil, message) -> {
                     String texte = new String(message, StandardCharsets.UTF_8);
                     if (texte.contains("panne")) {

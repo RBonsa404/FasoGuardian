@@ -4,7 +4,7 @@ import localeFr from '@angular/common/locales/fr';
 import { ApplicationConfig, LOCALE_ID, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 
-import { ESPACE_APPLICATION, intercepteurJeton } from 'api';
+import { ESPACE_APPLICATION, intercepteurJeton, intercepteurOrigineApi } from 'api';
 import { Theme } from 'ui';
 
 import { routes } from './app.routes';
@@ -22,6 +22,6 @@ export const appConfig: ApplicationConfig = {
     { provide: ESPACE_APPLICATION, useValue: 'console' },
     // Fondu court d'un écran à l'autre (mouvement.css) ; « réduire les animations » le coupe.
     provideRouter(routes, withComponentInputBinding(), withViewTransitions({ skipInitialTransition: true })),
-    provideHttpClient(withInterceptors([intercepteurJeton])),
+    provideHttpClient(withInterceptors([intercepteurJeton, intercepteurOrigineApi])),
   ],
 };

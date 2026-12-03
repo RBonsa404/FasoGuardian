@@ -2,15 +2,19 @@ package bf.fasoguardian.plateforme.securite;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.util.List;
+import java.util.stream.Stream;
 
 import bf.fasoguardian.plateforme.erreurs.CodeErreur;
 import bf.fasoguardian.plateforme.erreurs.Problemes;
 import bf.fasoguardian.plateforme.idempotence.DepotIdempotence;
 import bf.fasoguardian.plateforme.idempotence.FiltreIdempotence;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -22,6 +26,9 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter.CrossOriginOpenerPolicy;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -36,6 +43,8 @@ class ConfigurationSecurite {
     SecurityFilterChain chaineDeFiltres(HttpSecurity http, JsonMapper json, JournalisationRefus refus,
             DepotIdempotence idempotence, Clock horloge) throws Exception {
         http
+                // Applications servies sous un autre nom que l'API (voir corsConfigurationSource) ; sans origine déclarée, rien.
+                .cors(Customizer.withDefaults())
                 // Écritures rejouées hors ligne : après l'autorisation, pour ranger chaque clé sous son compte.
                 .addFilterAfter(new FiltreIdempotence(idempotence, json, horloge), AuthorizationFilter.class)
                 // API sans état authentifiée par en-tête Authorization : pas de jeton CSRF nécessaire ici.
@@ -74,6 +83,45 @@ class ConfigurationSecurite {
                                     "Vous n'êtes pas autorisé à accéder à cette ressource.");
                         }));
         return http.build();
+    }
+
+    /**
+     * Appels de l'application Parents et de la console quand elles sont servies sous un autre nom que l'API
+     * (hébergement web d'un côté, serveur d'application de l'autre). Les deux origines restent du même site que
+     * l'API, ce qui garde le cookie de rafraîchissement (SameSite=Strict). Les routes de la console et de
+     * l'administration n'acceptent que l'origine de la console, comme le proxy le fait par nom (ADR 0040).
+     * Sans origine déclarée (pile Docker derrière nginx, développement), aucun appel d'une autre origine n'est admis.
+     */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(@Value("${fasoguardian.web.origine-parents:}") String parents,
+            @Value("${fasoguardian.web.origine-console:}") String console) {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        List<String> consoleSeule = origines(console);
+        List<String> toutes = Stream.concat(origines(parents).stream(), consoleSeule.stream()).toList();
+        if (!consoleSeule.isEmpty()) {
+            source.registerCorsConfiguration("/api/v1/console/**", cors(consoleSeule));
+            source.registerCorsConfiguration("/api/v1/admin/**", cors(consoleSeule));
+            source.registerCorsConfiguration("/api/v1/auth/agents/**", cors(consoleSeule));
+        }
+        if (!toutes.isEmpty()) {
+            source.registerCorsConfiguration("/api/**", cors(toutes));
+        }
+        return source;
+    }
+
+    private static List<String> origines(String valeur) {
+        return Stream.of(valeur.split(",")).map(String::strip).filter(origine -> !origine.isEmpty()).toList();
+    }
+
+    private static CorsConfiguration cors(List<String> origines) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(origines);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of("Content-Disposition", "Location", "Retry-After", "Idempotent-Replayed"));
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
+        return configuration;
     }
 
     /** Les rôles du jeton (revendication « roles ») deviennent des autorités ROLE_*. */

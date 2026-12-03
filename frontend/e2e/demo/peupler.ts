@@ -94,11 +94,28 @@ test('peuplement de démonstration', async ({ request }) => {
     jetons[identifiant] = cree.jeton;
   }
 
-  // Parent au compte actif : Awa, dont le bracelet est appairé et a transmis une position à Ouagadougou.
+  // Parent au compte actif : un enfant dont le bracelet est appairé et a transmis une position à Ouagadougou.
+  // FG_DEMO_ENFANT=bachar (vidéo du jury) : le prénom d'un enfant réellement disparu, avec une fiche neutre, sans
+  // détail physique ni médical inventé ; sinon Awa, enfant fictif à la fiche complète.
+  const bachar = process.env.FG_DEMO_ENFANT === 'bachar';
+  const ENFANT = bachar
+    ? { prenom: 'Bachar', nom: 'Terra', dateNaissance: '2020-03-01',
+      profil: { ecole: 'École primaire de Tampouy', quartier: 'Tampouy', tailleCm: 112, signesDistinctifs: '' },
+      sante: { groupeSanguin: 'O+', groupeSanguinSurQr: false, elements: [] } }
+    : { prenom: 'Awa', nom: 'Ouédraogo', dateNaissance: '2018-03-14',
+      profil: { ecole: 'Les Manguiers · CE2', quartier: 'Ouaga 2000', tailleCm: 128, signesDistinctifs: 'Petite cicatrice au menton' },
+      sante: {
+        groupeSanguin: 'O+', groupeSanguinSurQr: true,
+        elements: [
+          { type: 'ALLERGIE', libelle: 'Arachides (sévère)', critique: true },
+          { type: 'PATHOLOGIE', libelle: 'Asthme · inhalateur dans le sac', critique: true },
+          { type: 'TRAITEMENT', libelle: 'Ventoline si crise', critique: false },
+        ],
+      } };
   const jetonActif = await inscrire(request, PARENT_ACTIF);
   const reference = await deposerDossier(request, jetonActif,
     { nom: 'Ouédraogo', prenoms: 'Mariam', typePiece: 'CNIB', numeroPiece: 'B00000001' },
-    { prenom: 'Awa', nom: 'Ouédraogo', dateNaissance: '2018-03-14' });
+    { prenom: ENFANT.prenom, nom: ENFANT.nom, dateNaissance: ENFANT.dateNaissance });
   const kyc = { Authorization: `Bearer ${jetons['demo.kyc']}` };
   const file = await (await request.get(`${SERVEUR}/api/v1/console/kyc/dossiers?size=100`, { headers: kyc })).json();
   const dossier = file.elements.find((e: { reference: string }) => e.reference === reference);
@@ -117,18 +134,11 @@ test('peuplement de démonstration', async ({ request }) => {
   const awa = `${SERVEUR}/api/v1/enfants/${enfants[0].id}`;
   expect((await request.patch(awa, {
     headers: parent,
-    data: { profil: { ecole: 'Les Manguiers · CE2', quartier: 'Ouaga 2000', tailleCm: 128, signesDistinctifs: 'Petite cicatrice au menton' } },
+    data: { profil: ENFANT.profil },
   })).status()).toBe(200);
   expect((await request.put(`${awa}/sante`, {
     headers: parent,
-    data: {
-      groupeSanguin: 'O+', groupeSanguinSurQr: true,
-      elements: [
-        { type: 'ALLERGIE', libelle: 'Arachides (sévère)', critique: true },
-        { type: 'PATHOLOGIE', libelle: 'Asthme · inhalateur dans le sac', critique: true },
-        { type: 'TRAITEMENT', libelle: 'Ventoline si crise', critique: false },
-      ],
-    },
+    data: ENFANT.sante,
   })).status()).toBe(200);
   for (const contact of [
     { lien: 'Tante', nom: 'Fatimata Sawadogo', telephone: '76087721', visibleSurQr: true },
