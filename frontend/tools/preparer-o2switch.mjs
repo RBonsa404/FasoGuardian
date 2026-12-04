@@ -11,7 +11,7 @@
 // Sortie : dist/o2switch/<FG_DOMAINE>/ et dist/o2switch/<FG_DOMAINE_CONSOLE>/, chacun avec son archive .zip,
 // à extraire dans le dossier du (sous-)domaine sur o2switch.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -190,7 +190,23 @@ poserApi(join(console_, 'index.html'));
 writeFileSync(join(console_, '.htaccess'), htaccessConsole);
 writeFileSync(join(console_, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 
-// 3. Archives à charger dans le gestionnaire de fichiers de cPanel (fichiers cachés compris).
+// 3. Aperçus des liens partagés : les pages portent les adresses par défaut ; on les adapte aux domaines choisis.
+function adapterDomaines(dossier) {
+  for (const entree of readdirSync(dossier, { withFileTypes: true, recursive: true })) {
+    if (!entree.isFile() || !entree.name.endsWith('.html')) continue;
+    const page = join(entree.parentPath, entree.name);
+    const html = readFileSync(page, 'utf8');
+    const adapte = html.replaceAll('https://console.fasoguardian.ist-club.bf', `https://${DOMAINE_CONSOLE}`)
+      .replaceAll('https://fasoguardian.ist-club.bf', `https://${DOMAINE}`);
+    if (adapte !== html) writeFileSync(page, adapte);
+  }
+}
+if (DOMAINE !== 'fasoguardian.ist-club.bf' || DOMAINE_CONSOLE !== 'console.fasoguardian.ist-club.bf') {
+  adapterDomaines(publique);
+  adapterDomaines(console_);
+}
+
+// 4. Archives à charger dans le gestionnaire de fichiers de cPanel (fichiers cachés compris).
 for (const dossier of [publique, console_]) {
   const zip = spawnSync('python', ['-c', `import os,sys,zipfile
 src,dst=sys.argv[1],sys.argv[2]

@@ -1,9 +1,13 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
+import { Router, TitleStrategy, provideRouter } from '@angular/router';
 import * as THREE from 'three';
 
 import { COLORIS, colorer, construireBracelet, eclater, repliDemande } from 'ui';
 
+import { ApercuPartage } from './apercu-partage';
+import { routes } from './app.routes';
 import { COMPARATIF, OFFRES } from './contenu';
 import { Faq, Introuvable, PointsRelais } from './pages/aide';
 import { avancement } from './pages/bracelet';
@@ -144,5 +148,25 @@ describe('pages', () => {
 
     expect(lire(page)).toContain('Vous avez scanné un bracelet ?');
     expect(page.querySelector('a[href="/"]')).not.toBeNull();
+  });
+});
+
+@Component({ template: '' })
+class Vide {}
+
+describe('aperçu des liens partagés', () => {
+  it('donne à chaque page son titre, sa description et son adresse absolue', async () => {
+    TestBed.configureTestingModule({ providers: [
+      provideRouter(routes.map((route) => ({ ...route, loadComponent: undefined, component: Vide }))),
+      { provide: TitleStrategy, useExisting: ApercuPartage },
+    ] });
+    await TestBed.inject(Router).navigateByUrl('/bracelet?source=whatsapp');
+    const meta = TestBed.inject(Meta);
+
+    expect(document.title).toBe('Le bracelet · FasoGuardian');
+    expect(meta.getTag('property="og:title"')?.content).toBe('Le bracelet · FasoGuardian');
+    expect(meta.getTag('name="description"')?.content).toContain('bouton SOS');
+    expect(meta.getTag('property="og:description"')?.content).toBe(meta.getTag('name="description"')?.content);
+    expect(meta.getTag('property="og:url"')?.content).toBe('https://fasoguardian.ist-club.bf/bracelet');
   });
 });

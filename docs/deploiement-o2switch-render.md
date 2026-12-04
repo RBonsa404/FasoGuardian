@@ -734,6 +734,26 @@ Recommence 9.3 avec le dossier `console.fasoguardian.ist-club.bf` et l'archive
 vérifie que `index.html` est directement dedans (et pas dans un sous-dossier), sinon déplace les fichiers d'un
 niveau vers le haut.
 
+### 9.5 Vérifier l'aperçu des liens partagés
+
+Quand on partage un lien du site (WhatsApp, Facebook, LinkedIn…), une **miniature** s'affiche, avec un titre et
+une phrase de description. Chaque page du site a la sienne ; l'application Parents, la console et la page QR ont
+aussi la leur. Les images sont dans le dossier `partage` du site.
+
+1. Sur ton téléphone, ouvre **WhatsApp**.
+2. Ouvre la discussion avec **toi-même** (en haut de la liste des contacts : ton nom suivi de « (vous) »).
+3. Colle l'adresse `https://fasoguardian.ist-club.bf/bracelet` dans la zone de message, **sans l'envoyer**.
+4. Attends 2 secondes : au-dessus du message, une carte apparaît avec l'image du bracelet, le titre
+   « Le bracelet · FasoGuardian » et une phrase de description.
+5. Fais de même avec `https://fasoguardian.ist-club.bf/app/` : l'image montre l'application sur un téléphone.
+
+❌ **Si l'ancienne carte (ou aucune carte) s'affiche** : WhatsApp garde les aperçus en mémoire quelque temps. Ajoute
+`?v=2` à la fin de l'adresse (par exemple `https://fasoguardian.ist-club.bf/bracelet?v=2`) : WhatsApp relit alors la
+page.
+
+La page QR (`/q/…`) est fabriquée par le serveur : son aperçu n'apparaît qu'une fois le serveur mis à jour sur Render
+(étape 14, ligne « Le serveur »).
+
 ---
 
 ## Étape 10 — Garder le serveur éveillé (UptimeRobot)
@@ -779,11 +799,24 @@ Recommence **+ New monitor**, type **HTTP(s)**, intervalle 5 minutes, ton courri
 1. Ouvre `https://console.fasoguardian.ist-club.bf`.
 2. Connecte-toi avec l'identifiant et le mot de passe de l'étape 2.4 (gestionnaire : « FasoGuardian – console
    admin »).
-3. À cette première connexion, la console te demande d'activer la **double authentification** : installe sur ton
-   téléphone une **application d'authentification** (Google Authenticator ou Microsoft Authenticator, gratuites),
-   ouvre-la, choisis « Ajouter un compte » / « Scanner un QR code », scanne le QR code affiché par la console, puis
-   tape dans la console le **code à 6 chiffres** que l'application affiche. Désormais, chaque connexion demandera
-   ton mot de passe **et** ce code.
+3. À cette première connexion, la console te demande d'activer la **double authentification**. Elle affiche un QR
+   code et, juste en dessous, sous « Ou saisissez cette clé dans l'application », une **clé** : une longue suite de
+   lettres et de chiffres. Tu n'as pas besoin de téléphone : les codes seront calculés sur ton ordinateur.
+   1. Double-clique sur la clé pour la sélectionner, puis **Ctrl + C** pour la copier.
+   2. Dans l'Explorateur de fichiers, ouvre le dossier **Bureau > FasoGuardian > Outils** et double-clique sur
+      **Ajouter un compte console**. Une fenêtre noire s'ouvre.
+   3. Elle demande ton identifiant : tape-le (par exemple `rachid.admin`), puis **Entrée**.
+   4. Elle demande la clé : **clic droit** dans la fenêtre pour la coller, puis **Entrée**.
+   5. La fenêtre affiche un **code à 6 chiffres** : tape-le dans la console et valide. Appuie sur une touche pour
+      fermer la fenêtre.
+   6. Enregistre aussi la clé dans ton gestionnaire de mots de passe (« FasoGuardian – clé double authentification
+      admin ») : si l'ordinateur tombe en panne, c'est elle qui te permettra de refaire tes codes.
+
+   Ensuite, à chaque connexion : double-clique sur **Code console** (même dossier) et tape le code affiché.
+
+   **Si ça ne marche pas** : « Clé invalide » veut dire que la clé est mal recopiée (elle ne contient que des
+   lettres de A à Z et des chiffres de 2 à 7) ; « Code incorrect » dans la console veut dire en général que
+   l'horloge de l'ordinateur est fausse : Paramètres Windows > **Heure et langue** > **Synchroniser maintenant**.
 4. **Sécurité** : sur Render > **Environment**, supprime les deux variables `FG_ADMIN_IDENTIFIANT` et
    `FG_ADMIN_MOT_DE_PASSE` (icône corbeille), puis **Save Changes** > **Save and deploy**. Elles ne servaient qu'à
    créer ton compte.
@@ -812,8 +845,8 @@ un administrateur ne peut pas se donner lui-même des droits : tu crées donc un
    de l'étape 4.4), enregistré dans le gestionnaire sous **« FasoGuardian – console atelier »**.
 3. **Rôles** : coche **SAV** seulement. Clique sur **Créer l'agent**.
 4. Déconnecte-toi, puis reconnecte-toi avec `rachid.atelier`. Comme pour l'administrateur, la console demande
-   d'activer la double authentification : dans ton application d'authentification, **ajoute un second compte** en
-   scannant le nouveau QR code.
+   d'activer la double authentification : copie la nouvelle clé, double-clique sur **Ajouter un compte console**,
+   tape `rachid.atelier`, colle la clé, puis tape dans la console le code affiché.
 5. Dans le menu, tu vois maintenant **Parc de bracelets**.
 
 ### 11.5 Enregistrer le bracelet d'essai au parc
@@ -944,7 +977,8 @@ Comment faire, à chaque fois qu'une famille attend un code :
 | Ce qui change | Ce qu'il faut faire |
 |---|---|
 | Le serveur | Demande-moi de pousser les modifications sur la branche `deploiement/o2switch-render`. Render reconstruit et redémarre tout seul (environ 15 minutes). Si la nouvelle version ne démarre pas, Render garde l'ancienne en service. |
-| Le site, l'application Parents ou la console | Refais l'étape 9 en entier (fabriquer les archives, vider les dossiers, envoyer, extraire). Les familles reçoivent la nouvelle version à la prochaine ouverture. |
+| Le site, l'application Parents ou la console | Refais l'étape 9 en entier (fabriquer les archives, vider les dossiers, envoyer, extraire), puis la vérification 9.5. Les familles reçoivent la nouvelle version à la prochaine ouverture. |
+| Les images d'aperçu des liens | Depuis `frontend`, lance `node ../communication/apercus-partage/generer.mjs`, puis refais l'étape 9. |
 | Un réglage du serveur | Render > **Environment** > **Edit** > **Save and deploy**, puis mets à jour la note « FasoGuardian – variables Render ». |
 | Les clés secrètes `FG_CLE_…` et `FG_JWT_SECRET` | **Ne jamais les changer.** Les données déjà enregistrées deviendraient illisibles. Si tu penses qu'une clé a fuité, préviens-moi : il existe une procédure sans perte. |
 | Sauvegarde de la base | Une fois par semaine, demande-moi de faire une copie de la base (l'offre gratuite de Supabase ne garde pas d'historique téléchargeable). |
