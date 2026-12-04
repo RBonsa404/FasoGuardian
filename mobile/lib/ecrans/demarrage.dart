@@ -44,60 +44,63 @@ class _DemarrageState extends State<Demarrage> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Couleurs.nuit.fond,
-      body: AnimatedBuilder(
-        animation: _anim,
-        builder: (context, _) {
-          final t = _anim.value;
-          final echelle = Curves.easeOutBack.transform((t / 0.45).clamp(0, 1));
-          final texte = Curves.easeOut.transform(((t - 0.45) / 0.4).clamp(0, 1));
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              // Halo électrique derrière le symbole.
-              Container(
-                width: 320,
-                height: 320,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Couleurs.nuit.accent.withValues(alpha: 0.28 * echelle.clamp(0, 1)),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-              for (final decalage in [0.15, 0.4]) _Onde(progression: ((t - decalage) / 0.6).clamp(0, 1)),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Transform.scale(scale: 0.4 + 0.6 * echelle, child: SvgPicture.asset('assets/symbole.svg', width: 96, height: 96)),
-                  const SizedBox(height: 28),
-                  Opacity(
-                    opacity: texte,
-                    child: Transform.translate(
-                      offset: Offset(0, 12 * (1 - texte)),
-                      child: Column(
-                        children: [
-                          Text('FasoGuardian', style: Textes.titreEcran.copyWith(color: Couleurs.nuit.texte, fontSize: 30)),
-                          const SizedBox(height: 8),
-                          Text('Toujours près d\'eux.', style: Textes.corps.copyWith(color: Couleurs.nuit.texte2)),
-                        ],
-                      ),
+      body: SizedBox.expand(
+        child: AnimatedBuilder(
+          animation: _anim,
+          builder: (context, _) {
+            final t = _anim.value;
+            final debut = (t / 0.45).clamp(0.0, 1.0);
+            // Le bouclier part de la taille de l'écran natif, puis respire une fois.
+            final echelle = Curves.easeOut.transform(debut);
+            final souffle = 1 + 0.08 * math.sin(math.pi * debut);
+            final texte = Curves.easeOut.transform(((t - 0.45) / 0.4).clamp(0, 1));
+            // Toute la surface de l'écran : le contenu est centré (et pas posé en haut à gauche).
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                // Halo électrique derrière le symbole.
+                Container(
+                  width: 320,
+                  height: 320,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Couleurs.nuit.accent.withValues(alpha: 0.28 * echelle.clamp(0, 1)),
+                        Colors.transparent,
+                      ],
                     ),
                   ),
-                ],
-              ),
-              Positioned(
-                bottom: 40 + MediaQuery.paddingOf(context).bottom,
-                child: Opacity(
-                  opacity: texte,
-                  child: Text('Conçu et suivi au Burkina Faso', style: Textes.legende.copyWith(color: Couleurs.nuit.texte3)),
                 ),
-              ),
-            ],
-          );
-        },
+                for (final decalage in [0.15, 0.4]) _Onde(progression: ((t - decalage) / 0.6).clamp(0, 1)),
+                // Symbole au centre exact de l'écran, à la taille de l'écran natif (pas de saut entre les deux).
+                Transform.scale(scale: souffle, child: SvgPicture.asset('assets/symbole.svg', width: 120, height: 120)),
+                // Nom et promesse sous le symbole.
+                Transform.translate(
+                  offset: Offset(0, 130 + 12 * (1 - texte)),
+                  child: Opacity(
+                    opacity: texte,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('FasoGuardian', style: Textes.titreEcran.copyWith(color: Couleurs.nuit.texte, fontSize: 30)),
+                        const SizedBox(height: 8),
+                        Text("Toujours près d'eux.", style: Textes.corps.copyWith(color: Couleurs.nuit.texte2)),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: 40 + MediaQuery.paddingOf(context).bottom,
+                  child: Opacity(
+                    opacity: texte,
+                    child: Text('Conçu et suivi au Burkina Faso', style: Textes.legende.copyWith(color: Couleurs.nuit.texte3)),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -111,7 +114,7 @@ class _Onde extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (progression <= 0 || progression >= 1) return const SizedBox.shrink();
-    final taille = 96 + 220 * Curves.easeOut.transform(progression);
+    final taille = 120 + 220 * Curves.easeOut.transform(progression);
     return Container(
       width: taille,
       height: taille,
