@@ -7,6 +7,8 @@
 #   sh e2e/pile.sh tester     joue les tests Playwright contre la pile
 #   sh e2e/pile.sh serveur    reconstruit et relance le seul serveur (base conservée)
 #   sh e2e/pile.sh demo       crée les comptes de démonstration (pile fraîche ; docs/tester-en-local.md)
+#   sh e2e/pile.sh jury       crée les trois comptes de la démonstration du jury (après demo)
+#   sh e2e/pile.sh enlevement 700000XX   joue l'enlèvement en direct (SOS, fuite, bracelet arraché)
 #   sh e2e/pile.sh codes      affiche les codes à six chiffres du moment des agents de démonstration
 #   sh e2e/pile.sh bracelet FG-XXXX position|sos|retrait|remis|chute|batterie
 #                             fait émettre au bracelet un message, comme le bracelet réel (MQTT, TLS mutuel)
@@ -44,7 +46,7 @@ lancer_serveur() {
   (cd "$RACINE/backend" && ./mvnw -B -q package -DskipTests)
   (
     set -a && . "$ENV" && set +a
-    export FG_DB_URL="jdbc:postgresql://localhost:${FG_PILE_PORT_BASE:-55432}/fasoguardian" FG_SMS_ADAPTATEUR=bac-a-sable SPRING_PROFILES_ACTIVE=dev
+    export FG_DB_URL="jdbc:postgresql://localhost:${FG_DB_PORT:-15432}/fasoguardian" FG_SMS_ADAPTATEUR=bac-a-sable SPRING_PROFILES_ACTIVE=dev
     export FG_MQTT_URL="ssl://localhost:${FG_MQTT_PORT:-8883}" FG_MQTT_AUTORITE="$RACINE/infra/certs/ca.crt" \
       FG_MQTT_CERTIFICAT="$RACINE/infra/certs/serveur.crt" FG_MQTT_CLE="$RACINE/infra/certs/serveur.key"
     nohup "${JAVA_HOME:?JAVA_HOME doit pointer sur un JDK 21}/bin/java" -jar "$RACINE"/backend/target/fasoguardian-backend-*.jar \
@@ -66,7 +68,7 @@ case "${1:-}" in
       echo "FG_DB_NAME=fasoguardian"
       echo "FG_DB_USER=fasoguardian"
       echo "FG_DB_PASSWORD=$(openssl rand -hex 16)"
-      echo "FG_DB_PORT=${FG_PILE_PORT_BASE:-55432}"
+      echo "FG_DB_PORT=${FG_PILE_PORT_BASE:-15432}"
       echo "FG_GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)"
       # Alertes d'exploitation : la pile d'essai ne lance pas Alertmanager, ces valeurs ne servent qu'à Compose.
       # Noms de la plateforme : la pile d'essai ne lance pas le proxy, ces valeurs ne servent qu'à Compose.
@@ -130,8 +132,17 @@ case "${1:-}" in
     ;;
   demo)
     set -a && . "$ENV" && set +a
-    cd "$FRONTEND" && npx playwright test -c e2e/demo/demo.config.ts
+    cd "$FRONTEND" && npx playwright test -c e2e/demo/demo.config.ts peupler.ts
     node "$FRONTEND/e2e/demo/resume.mjs"
+    ;;
+  jury)
+    # Comptes de la démonstration du jury (après demo) : deux répétitions et la démonstration finale.
+    set -a && . "$ENV" && set +a
+    cd "$FRONTEND" && npx playwright test -c e2e/demo/demo.config.ts jury.ts
+    node "$FRONTEND/e2e/demo/resume-jury.mjs"
+    ;;
+  enlevement)
+    node "$FRONTEND/e2e/demo/enlevement.mjs" "${2:?numéro de téléphone du compte, par exemple 70000011}"
     ;;
   codes)
     node "$FRONTEND/e2e/demo/codes.mjs"
@@ -169,7 +180,7 @@ case "${1:-}" in
     rm -rf "$ETAT"
     ;;
   *)
-    echo "Usage : sh e2e/pile.sh demarrer | demo | codes | bracelet FG-XXXX évènement | simulateur FG-XXXX | serveur | tester [arguments Playwright] | arreter"
+    echo "Usage : sh e2e/pile.sh demarrer | demo | jury | enlevement 700000XX | codes | bracelet FG-XXXX évènement | simulateur FG-XXXX | serveur | tester [arguments Playwright] | arreter"
     exit 1
     ;;
 esac
