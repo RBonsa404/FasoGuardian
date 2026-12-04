@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Capsules Quinzaine — éléments de réponse</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --vert: #15803d; --orange: #c2410c; --bleu: #1d4ed8; --gris: #57606a; --fond: #f6f8fa; }
+  body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1f2328; background: #fff; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; color: var(--vert); }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2mm; padding: 1.5mm 3mm; background: var(--vert); color: #fff; border-radius: 2mm;
+       break-after: avoid; }
+  h3 { font-size: 11pt; margin: 4mm 0 1mm; color: var(--orange); break-after: avoid; }
+  p { margin: 1.5mm 0; }
+  ul { margin: 1mm 0 2mm; padding-left: 5mm; }
+  li { margin: 0.6mm 0; }
+  .sous { color: var(--gris); margin-bottom: 5mm; }
+  .dire { border-left: 1.2mm solid var(--bleu); background: #eef4ff; padding: 2mm 3.5mm; margin: 2mm 0; border-radius: 0 2mm 2mm 0;
+          break-inside: avoid; }
+  .dire b.qui { color: var(--bleu); }
+  .note { background: #fff7ed; border: 0.3mm solid #fdba74; padding: 2mm 3.5mm; border-radius: 2mm; margin: 2mm 0;
+          break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9.8pt; break-inside: avoid; }
+  th, td { border: 0.3mm solid #d0d7de; padding: 1.5mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: var(--fond); }
+  .final { text-align: center; font-size: 14pt; font-weight: 700; color: var(--vert); border: 0.6mm solid var(--vert);
+           padding: 4mm; border-radius: 3mm; margin: 4mm 0; break-inside: avoid; }
+  .saut { break-before: page; }
+  .coche li { list-style: "☐  "; }
+</style>
+</head>
+<body>
+
+<h1>FasoGuardian — mes réponses pour la capsule de la Quinzaine</h1>
+<p class="sous">Les 5 questions, avec les idées clés et une réponse d'exemple, à la première personne. Ce n'est pas un
+texte à réciter : je garde les idées, je parle avec mes mots, face caméra, en phrases courtes, 20 à 40 secondes par
+réponse.</p>
+
+<h2>Avant de tourner</h2>
+<ul class="coche">
+  <li>Ordinateur chargé avec la démo lancée : application Parents, console, simulateur du bracelet.</li>
+  <li>Téléphone avec l'application Parents ouverte, et un QR code d'identification imprimé ou affiché.</li>
+  <li>Rendus 3D de la carte électronique et vue KiCad ouverts dans un onglet.</li>
+  <li>Endroit calme, lumière de face, téléphone à l'horizontale.</li>
+</ul>
+
+<h2>Q1 — Nom du projet et problème concret</h2>
+<h3>Idées clés</h3>
+<ul>
+  <li>Le nom : <b>FasoGuardian</b>, porté par le <b>Collectif Dedsec</b> à Ouagadougou.</li>
+  <li>Le problème : quand un enfant disparaît ou se perd, les premières heures comptent. Aujourd'hui, les familles
+      utilisent les affiches, la radio et le bouche-à-oreille : c'est gratuit, mais lent.</li>
+  <li>Il n'existe pas au Burkina Faso de solution qui relie la famille et les forces de sécurité au moment où ça arrive.</li>
+  <li>Les traceurs GPS importés sont chers, pensés pour des pays où la 4G est partout, et ne préviennent personne sur place.</li>
+</ul>
+<div class="dire"><b class="qui">Exemple :</b> « Bonjour, je m'appelle Abdoul Rachid Bonsa, du Collectif Dedsec. Mon
+projet s'appelle FasoGuardian. Au Burkina, quand un enfant se perd ou disparaît, la famille passe des annonces à la
+radio, colle des affiches, appelle ses proches. Tout ça prend du temps, alors que les premières heures sont les plus
+importantes. Et il n'existe aucun outil qui relie directement les parents à la police ou à la gendarmerie. C'est ce
+problème que j'ai voulu régler. »</div>
+
+<h2>Q2 — La solution et ce qu'elle apporte</h2>
+<h3>Idées clés</h3>
+<ul>
+  <li>Un <b>bracelet connecté</b> pour l'enfant, et une <b>plateforme</b> : une application pour les parents et une console
+      pour les agents et les forces de sécurité.</li>
+  <li>Le bracelet donne la <b>position</b> de l'enfant. Il a un <b>bouton SOS</b> et détecte s'il est <b>retiré</b> du poignet.</li>
+  <li>Les parents définissent des <b>zones sûres</b> (maison, école) et sont prévenus si l'enfant en sort.</li>
+  <li>En cas de disparition confirmée, la plateforme transmet aux forces de sécurité un dossier prêt à l'emploi :
+      identité, photo, informations médicales utiles, trajet récent.</li>
+  <li>Un <b>QR code</b> sur le bracelet : la personne qui trouve un enfant perdu le scanne et peut prévenir la famille.</li>
+  <li>Ce que ça apporte :
+    <ul>
+      <li>aux parents, la tranquillité et une réaction en quelques minutes au lieu de plusieurs heures ;</li>
+      <li>aux forces de sécurité, des informations fiables tout de suite ;</li>
+      <li>à l'enfant, une aide même s'il ne sait pas dire où il habite.</li>
+    </ul>
+  </li>
+</ul>
+<div class="dire"><b class="qui">Exemple :</b> « Ma solution, c'est un bracelet que l'enfant porte au poignet, relié à une
+application pour les parents. Le parent voit où est son enfant. Il est prévenu si l'enfant sort de l'école ou de la
+maison, s'il appuie sur le bouton SOS, ou si quelqu'un lui retire le bracelet. Et si l'enfant est vraiment porté
+disparu, la police reçoit tout de suite un dossier complet : sa photo, sa description, ses informations médicales et
+son dernier trajet. On gagne un temps précieux. »</div>
+
+<h2>Q3 — Démonstration, de la première étape au résultat</h2>
+<div class="note"><b>À dire honnêtement :</b> les premières cartes électroniques du bracelet sont en fabrication et arrivent
+début décembre. Pour la démo, je montre la plateforme qui fonctionne déjà, avec un bracelet simulé qui envoie les
+mêmes messages que le vrai, puis la carte électronique en 3D.</div>
+<h3>Déroulé conseillé (à l'écran, 1 à 2 minutes)</h3>
+<table>
+  <tr><th>#</th><th>Ce que je montre</th><th>Ce que je dis</th></tr>
+  <tr><td>1</td><td>Application Parents : connexion, puis l'enfant inscrit (fiche, photo)</td>
+      <td>« Le parent inscrit son enfant et lui associe un bracelet. »</td></tr>
+  <tr><td>2</td><td>Carte : position de l'enfant et zones sûres (maison, école)</td>
+      <td>« Il voit où est l'enfant et il trace les zones où l'enfant doit être. »</td></tr>
+  <tr><td>3</td><td>Simulateur : l'enfant sort de la zone</td>
+      <td>« L'enfant quitte l'école… le parent reçoit tout de suite une alerte. »</td></tr>
+  <tr><td>4</td><td>Simulateur : appui sur le bouton SOS</td>
+      <td>« L'enfant appuie sur SOS : alerte immédiate, avec sa position. »</td></tr>
+  <tr><td>5</td><td>Le parent déclare la disparition ; la console montre le dossier reçu</td>
+      <td>« Si l'enfant est porté disparu, la police reçoit un dossier complet, prêt à l'emploi. »</td></tr>
+  <tr><td>6</td><td>Scan du QR code avec un téléphone : page d'identification</td>
+      <td>« Quelqu'un trouve l'enfant ? Il scanne le bracelet et peut prévenir la famille. »</td></tr>
+  <tr><td>7</td><td>Rendus 3D de la carte, vue KiCad</td>
+      <td>« Et voici la carte électronique du bracelet, que j'ai conçue, en cours de fabrication. »</td></tr>
+</table>
+<p>Le résultat à souligner en fin de démo :</p>
+<ul>
+  <li><b>De l'incident à l'alerte, quelques secondes.</b></li>
+  <li>De la déclaration de disparition au dossier chez les forces de sécurité, rien à ressaisir.</li>
+</ul>
+
+<h2 class="saut">Q4 — Ce qui rend la solution originale</h2>
+<h3>Idées clés (en choisir 3 ou 4, pas toutes)</h3>
+<ul>
+  <li><b>Pensé pour le Burkina, pas importé :</b> le bracelet passe en 2G et en SMS quand la 4G n'est pas là. La 2G couvre
+      environ 85 % du territoire, la 4G moins de la moitié.</li>
+  <li><b>Un vrai circuit d'alerte avec les autorités :</b> ce n'est pas seulement un traceur pour les parents. C'est un lien
+      direct vers la police nationale et la gendarmerie en cas de disparition confirmée.</li>
+  <li><b>Tout dans un seul objet :</b> localisation, SOS, détection de retrait, identification par QR code, informations
+      médicales utiles.</li>
+  <li><b>Fait pour le Sahel :</b> boîtier résistant aux UV et à la chaleur, bracelet en silicone médical, protection contre la
+      poussière de l'harmattan.</li>
+  <li><b>Protection des données :</b> le projet respecte la loi burkinabè sur les données personnelles (loi 001-2021/AN),
+      sous le contrôle de la CIL, et les données sont chiffrées.</li>
+  <li><b>Conçu localement, de bout en bout :</b> l'application, la plateforme et la carte électronique sont conçues ici.</li>
+  <li><b>Un prix pensé pour les familles :</b> le bracelet est vendu 30 000 FCFA au maximum, avec un abonnement mensuel.</li>
+</ul>
+<div class="dire"><b class="qui">Exemple :</b> « Ce qui rend FasoGuardian différent, c'est que je suis parti de la réalité du
+Burkina. Le bracelet marche même là où il n'y a que la 2G, et il envoie des SMS si internet ne passe pas. Il résiste à
+la chaleur et à la poussière. Et surtout, on ne s'arrête pas aux parents : en cas de disparition, on alerte directement
+la police et la gendarmerie. Tout ça est conçu ici, de l'application jusqu'à la carte électronique. »</div>
+
+<h2>Q5 — Ce que la Quinzaine m'a apporté, et message aux étudiants</h2>
+<p>Je garde une ou deux phrases <b>vraies</b>, qui viennent de mon expérience. Pistes possibles :</p>
+<ul>
+  <li>Passer d'une idée à un prototype concret, en peu de temps.</li>
+  <li>Apprendre à travailler en équipe, à répartir les rôles, à tenir des délais.</li>
+  <li>Toucher à des domaines nouveaux : électronique, réseau mobile, protection des données, modèle économique.</li>
+  <li>Apprendre à présenter mon projet et à défendre mes choix devant un jury.</li>
+  <li>Rencontrer des gens et des partenaires qui croient au projet.</li>
+</ul>
+<div class="dire"><b class="qui">Exemple :</b> « La Quinzaine m'a appris qu'une idée ne vaut rien tant qu'on ne la teste pas.
+J'ai dû passer de l'idée à un vrai prototype, avec de vraies contraintes, et apprendre à le défendre. À ceux qui
+hésitent : vous n'avez pas besoin d'avoir tout compris au départ. Venez avec votre idée ; l'équipe et
+l'accompagnement font le reste. »</div>
+
+<h2>Phrase finale — toute l'équipe ensemble</h2>
+<div class="final">« Vous aussi, venez tester votre idée et la développer en équipe<br>à la prochaine Quinzaine de l'innovation ! »</div>
+
+<h2>Pièges à éviter</h2>
+<ul>
+  <li>Ne pas donner de chiffres que je ne peux pas prouver (par exemple le nombre d'enfants disparus par an).</li>
+  <li>Ne pas dire que le bracelet est déjà commercialisé. Dire « prototype », « en fabrication ».</li>
+  <li>Ne pas dire « on surveille les enfants ». Dire « on protège », « on prévient », « on alerte ».</li>
+  <li>Éviter le jargon (LTE, GNSS, microcontrôleur). Dire « réseau mobile », « GPS », « carte électronique ».</li>
+  <li>Regarder l'objectif, pas l'écran. Sourire au début et à la fin.</li>
+</ul>
+
+</body>
+</html>

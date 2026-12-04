@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>FasoGuardian — réponses de l'équipe pour la capsule</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm; }
+  :root { --nuit: #070B14; --accent: #2FA8FF; --primaire: #245BAE; --confiance: #123C7A; --gris: #57606a; --fond: #f3f7fc; }
+  body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1f2328; margin: 0; }
+  header { background: var(--nuit); color: #fff; border-radius: 3mm; padding: 6mm 7mm; margin-bottom: 5mm; }
+  header h1 { margin: 0 0 1mm; font-size: 20pt; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: #c9d6ea; }
+  h2 { font-size: 13pt; margin: 6mm 0 2mm; padding: 1.6mm 3mm; background: var(--primaire); color: #fff; border-radius: 2mm;
+    break-after: avoid; display: flex; justify-content: space-between; }
+  h2 small { white-space: nowrap; margin-left: 4mm; align-self: center; font-weight: 400; font-size: 10pt; color: #dbe7fb; }
+  h3 { font-size: 11pt; margin: 3.5mm 0 1mm; color: var(--confiance); break-after: avoid; }
+  p { margin: 1.5mm 0; }
+  ul, ol { margin: 1mm 0 2mm; padding-left: 5.5mm; }
+  li { margin: 0.6mm 0; }
+  .dire { border-left: 1.2mm solid var(--accent); background: var(--fond); padding: 2mm 3.5mm; margin: 2mm 0;
+    border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+  .dire b { color: var(--primaire); }
+  .note { background: #fff7ed; border: 0.3mm solid #fdba74; padding: 2mm 3.5mm; border-radius: 2mm; margin: 2mm 0; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9.8pt; break-inside: avoid; }
+  th, td { border: 0.3mm solid #d0d7de; padding: 1.5mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: var(--fond); }
+  .nom { display: inline-block; min-width: 45mm; border-bottom: 0.3mm dotted #888; }
+  .final { text-align: center; font-size: 13pt; font-weight: 700; color: var(--confiance); border: 0.6mm solid var(--accent);
+    padding: 4mm; border-radius: 3mm; margin: 4mm 0; break-inside: avoid; }
+  .coche li { list-style: "☐  "; }
+  .saut { break-before: page; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Faso<span>Guardian</span> — la capsule en équipe</h1>
+  <p>Quinzaine de l'innovation · Collectif Dedsec · Ouagadougou. Les 5 questions, qui parle, les idées clés et une
+  réponse d'exemple. Ce n'est pas un texte à réciter : chacun garde les idées et parle avec ses mots, en phrases
+  courtes, 20 à 40 secondes par réponse (sauf la démonstration).</p>
+</header>
+
+<h2>Qui dit quoi</h2>
+<table>
+  <tr><th>Question</th><th>Groupe de 4</th><th>Groupe de 3</th></tr>
+  <tr><td>Q1 · Le nom et le problème</td><td>Membre A <span class="nom"></span></td><td>Membre A</td></tr>
+  <tr><td>Q2 · La solution et ce qu'elle apporte</td><td>Membre B <span class="nom"></span></td><td>Membre B</td></tr>
+  <tr><td>Q3 · La démonstration</td><td>Rachid (porteur du projet, il connaît la plateforme)</td><td>Rachid</td></tr>
+  <tr><td>Q4 · L'originalité</td><td>Membre C <span class="nom"></span></td><td>Membre B</td></tr>
+  <tr><td>Q5 · La Quinzaine et le message aux étudiants</td><td colspan="2">Tout le monde : une phrase chacun, puis la phrase finale ensemble</td></tr>
+</table>
+<p>Chacun se présente au début de sa première prise de parole : « Je suis …, membre du Collectif Dedsec. »</p>
+
+<h2>Q1 · Comment s'appelle votre projet et quel problème concret cherche-t-il à résoudre ? <small>Membre A</small></h2>
+<h3>Idées clés</h3>
+<ul>
+  <li>Le nom : <b>FasoGuardian</b>, porté par le Collectif Dedsec, à Ouagadougou.</li>
+  <li>Le problème : quand un enfant disparaît ou se perd, les premières heures comptent. Aujourd'hui, les familles
+    alertent comme il y a cinquante ans : voisins, appels, affiches, avis sur les réseaux sociaux. C'est lent.</li>
+  <li>Un chiffre vérifié : en 2023, <b>228 déclarations</b> de disparition d'enfants à la police, rien qu'à
+    Ouagadougou et dans sa région (Brigade régionale pour la protection de l'enfant du Centre).</li>
+  <li>Il n'existe pas d'outil qui relie directement la famille et les forces de sécurité au moment où ça arrive.</li>
+</ul>
+<div class="dire"><b>Exemple :</b> « Notre projet s'appelle FasoGuardian. Au Burkina, quand un enfant se perd ou
+disparaît, sa famille appelle les voisins, colle des affiches, publie un avis sur Facebook ou WhatsApp. Tout ça prend
+du temps, alors que les premières heures sont les plus importantes. En 2023, rien qu'à Ouagadougou et dans sa région,
+la police a reçu 228 déclarations de disparition d'enfants. Et il n'existe aucun outil qui relie directement les
+parents à la police au moment où ça arrive. C'est ce problème que nous voulons régler. »</div>
+
+<h2>Q2 · Quelle solution avez-vous conçue, et qu'est-ce qu'elle apporte ? <small>Membre B</small></h2>
+<h3>Idées clés</h3>
+<ul>
+  <li>Trois pièces : un <b>bracelet</b> pour l'enfant, une <b>application</b> pour les parents, une <b>console</b>
+    pour les forces de sécurité.</li>
+  <li>Le bracelet donne la position de l'enfant, a un bouton SOS (appui de 3 secondes) et prévient si on le retire
+    du poignet.</li>
+  <li>Les parents tracent des zones sûres (maison, école) et sont prévenus si l'enfant en sort.</li>
+  <li>En cas de disparition, un dossier est prêt tout de suite : photo, signes distinctifs, dernier trajet. La police
+    en accuse réception sur la plateforme.</li>
+  <li>Un QR code sur le bracelet : la personne qui trouve l'enfant le scanne et peut appeler la famille, sans voir son
+    nom ni sa position.</li>
+</ul>
+<table>
+  <tr><th>Pour qui</th><th>Ce que ça apporte</th></tr>
+  <tr><td>Les parents</td><td>Être prévenus en quelques secondes, au lieu de chercher pendant des heures.</td></tr>
+  <tr><td>La police et la gendarmerie</td><td>Des informations fiables tout de suite, rien à ressaisir.</td></tr>
+  <tr><td>L'enfant</td><td>De l'aide, même s'il ne sait pas dire où il habite.</td></tr>
+</table>
+<div class="dire"><b>Exemple :</b> « Nous avons conçu un bracelet que l'enfant porte au poignet, relié à une
+application pour les parents et à une console pour la police. Le parent sait où est son enfant. Il est prévenu si
+l'enfant sort de l'école, s'il appuie sur le bouton SOS, ou si quelqu'un lui retire le bracelet. Et si l'enfant est
+porté disparu, la police reçoit tout de suite un dossier complet. Et si quelqu'un trouve l'enfant, il scanne le QR
+code du bracelet et appelle la famille. On gagne le temps qui compte. »</div>
+
+<h2 class="saut">Q3 · Pouvez-vous nous montrer comment votre solution fonctionne ? <small>Rachid</small></h2>
+<div class="note"><b>À dire honnêtement :</b> la carte électronique du bracelet a été conçue par l'équipe et fabriquée
+en usine. Pour la démonstration, la plateforme fonctionne pour de vrai, et le bracelet est simulé : il envoie les
+mêmes messages que le vrai. On montre aussi le boîtier imprimé en 3D et la vidéo produit. <i>Adapter la phrase sur la
+carte selon où elle en est le jour du tournage (reçue, ou encore retenue en douane).</i></div>
+<h3>Déroulé à l'écran (1 min 30 à 2 min)</h3>
+<table>
+  <tr><th>#</th><th>Ce qu'on montre</th><th>Ce qu'on dit</th></tr>
+  <tr><td>1</td><td>Application Parents : la fiche de l'enfant, avec sa photo</td><td>« Le parent inscrit son enfant et lui associe un bracelet. »</td></tr>
+  <tr><td>2</td><td>Carte : position de l'enfant et zones sûres (maison, école)</td><td>« Il voit où est l'enfant et trace les zones où il doit être. »</td></tr>
+  <tr><td>3</td><td>Simulateur : l'enfant sort de la zone</td><td>« L'enfant quitte l'école… le parent est prévenu tout de suite. »</td></tr>
+  <tr><td>4</td><td>Simulateur : appui sur SOS</td><td>« L'enfant appuie sur SOS : l'alerte arrive avec sa position. »</td></tr>
+  <tr><td>5</td><td>Le parent déclare la disparition ; la console montre le dossier reçu</td><td>« La police reçoit un dossier complet, prêt à l'emploi. »</td></tr>
+  <tr><td>6</td><td>Un téléphone scanne le QR code</td><td>« Quelqu'un trouve l'enfant ? Il scanne et appelle la famille. »</td></tr>
+  <tr><td>7</td><td>Boîtier imprimé en 3D en main, puis un extrait de la vidéo produit</td><td>« Et voici le bracelet : la carte que nous avons conçue, et son boîtier. »</td></tr>
+</table>
+<h3>Le résultat à souligner</h3>
+<ul>
+  <li>Du SOS à l'alerte chez les parents : <b>moins de deux secondes</b> (1,9 s mesurées pendant notre démonstration
+    enregistrée).</li>
+  <li>De la déclaration de disparition au dossier chez la police : rien à ressaisir.</li>
+</ul>
+
+<h2>Q4 · Qu'est-ce qui rend votre solution originale ? <small>Membre C (ou B à trois)</small></h2>
+<h3>Idées clés (en choisir 3 ou 4)</h3>
+<ul>
+  <li><b>Pensé pour le Burkina</b> : il fonctionne avec Orange, Moov et Telecel, et bascule en SMS quand la 4G manque.</li>
+  <li><b>Pas seulement un traceur pour les parents</b> : un lien direct avec la police et la gendarmerie en cas de
+    disparition.</li>
+  <li><b>Tout dans un seul objet</b> : position, SOS, alerte de retrait, QR code d'identification.</li>
+  <li><b>Le QR code protège l'enfant</b> : celui qui le scanne peut appeler la famille, mais ne voit ni le nom ni la
+    position.</li>
+  <li><b>Conçu ici, de bout en bout</b> : l'application, la console et la carte électronique sont conçues par l'équipe.</li>
+</ul>
+<div class="dire"><b>Exemple :</b> « Ce qui rend FasoGuardian différent, c'est qu'on est partis de la réalité du
+Burkina. Le bracelet marche avec Orange, Moov et Telecel, et il envoie des SMS quand internet ne passe pas. Et on ne
+s'arrête pas aux parents : en cas de disparition, la police reçoit directement le dossier. Tout ça, nous l'avons conçu
+ici, de l'application jusqu'à la carte électronique. »</div>
+
+<h2>Q5 · Ce que la Quinzaine nous a apporté, et le message aux étudiants <small>Tout le monde</small></h2>
+<p>Chacun dit <b>une phrase vraie</b>, tirée de son expérience. Pistes :</p>
+<ul>
+  <li>Passer d'une idée à un prototype concret, en peu de temps.</li>
+  <li>Travailler en équipe, se répartir les rôles, tenir des délais.</li>
+  <li>Découvrir des domaines nouveaux : électronique, réseau mobile, protection des données, modèle économique.</li>
+  <li>Apprendre à présenter son projet et à défendre ses choix devant un jury.</li>
+</ul>
+<div class="dire"><b>Exemples :</b><br>
+A : « La Quinzaine nous a obligés à passer de l'idée à quelque chose qui marche vraiment. »<br>
+B : « J'ai appris à travailler en équipe, avec des délais très courts. »<br>
+C : « J'ai appris à expliquer notre projet simplement, à des gens qui ne le connaissent pas. »<br>
+Rachid : « À ceux qui hésitent : vous n'avez pas besoin d'avoir tout compris au départ. Venez avec votre idée, l'équipe
+et l'accompagnement font le reste. »</div>
+<div class="final">Tous ensemble : « Vous aussi, venez tester votre idée à la prochaine Quinzaine de l'innovation ! »</div>
+
+<h2>Avant de tourner</h2>
+<ul class="coche">
+  <li>Ordinateur chargé, démo lancée : application Parents, console, simulateur du bracelet.</li>
+  <li>Téléphone pour scanner le QR code ; QR code affiché ou imprimé.</li>
+  <li>Boîtier imprimé en 3D à portée de main ; vidéo produit prête à lancer.</li>
+  <li>Endroit calme, lumière de face, caméra à l'horizontale, écran de l'ordinateur bien lisible à l'image.</li>
+  <li>Chacun sait l'ordre de passage et qui lui passe la parole.</li>
+</ul>
+<h3>Pièges à éviter</h3>
+<ul>
+  <li>Ne pas dire que le bracelet est déjà en vente : dire « prototype ».</li>
+  <li>Ne pas dire « on surveille les enfants » : dire « on protège », « on prévient », « on alerte ».</li>
+  <li>Pas de jargon : dire « réseau mobile », « GPS », « carte électronique ».</li>
+  <li>Si on parle de Bachar : rien d'inventé, ni photo ni numéro de téléphone sans l'accord de sa famille.</li>
+  <li>Regarder la caméra, pas l'écran. Sourire au début et à la fin.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>FasoGuardian — présentation au jury</title>
+<!--
+  Présentation de 3 minutes au jury de la Quinzaine de l'innovation (5 décembre 2026). Une section = une diapositive
+  1920 × 1080 ; generer.mjs les photographie une à une et les assemble en PowerPoint (texte à dire en notes).
+  Charte : celle de l'application (fond nuit, bleu confiance, accent électrique, Sora et Inter, icônes maison).
+  ?d=3 n'affiche que la diapositive 3.
+-->
+<style>
+  @font-face { font-family: Sora; src: url(/polices/sora/files/sora-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: Inter; src: url(/polices/inter/files/inter-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+  :root {
+    --bg: #070B14; --surface: #111827; --line-strong: #34405F;
+    --text: #F3F5FA; --text-2: #A9B1C7; --text-3: #7F89A5;
+    --accent: #2FA8FF; --primary: #245BAE; --success: #3DD39B; --alert: #FF9F1C; --danger: #FF5468;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  .diapo { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--text); font-family: Inter, sans-serif; }
+  .decor { position: absolute; inset: 0; background:
+      radial-gradient(1100px 800px at 15% 0%, rgba(36, 91, 174, .35), transparent 70%),
+      radial-gradient(900px 700px at 100% 100%, rgba(47, 168, 255, .12), transparent 70%), var(--bg); }
+  .trame { position: absolute; inset: 0; opacity: .045;
+    background-image: linear-gradient(var(--text) 1px, transparent 1px), linear-gradient(90deg, var(--text) 1px, transparent 1px);
+    background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%); }
+  .abs { position: absolute; }
+  .logo { position: absolute; left: 96px; bottom: 72px; height: 44px; opacity: .9; }
+  .num { position: absolute; right: 96px; bottom: 80px; font: 600 20px/1 Inter, sans-serif; color: var(--text-3); letter-spacing: .1em; }
+  .surtitre { font: 700 24px/1 Inter, sans-serif; letter-spacing: .22em; color: var(--accent); text-transform: uppercase; }
+  .titre { font: 700 92px/1.04 Sora, sans-serif; letter-spacing: -.035em; margin: 22px 0 0; }
+  .titre.moyen { font-size: 72px; }
+  .texte { font: 400 34px/1.45 Inter, sans-serif; color: var(--text-2); }
+  .ic { display: inline-block; width: 44px; height: 44px; background: currentColor; flex: none;
+    -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  .source { position: absolute; left: 96px; bottom: 140px; font: 400 20px/1.4 Inter, sans-serif; color: var(--text-3); }
+  .rendu { position: absolute; border-radius: 28px; overflow: hidden; box-shadow: 0 50px 140px rgba(0, 0, 0, .6); }
+  .rendu img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tel { position: absolute; width: 330px; height: 698px; padding: 9px; border-radius: 52px; background: #03050A;
+    box-shadow: 0 0 0 2px #2A3350, 0 50px 140px rgba(0, 0, 0, .65), 0 0 160px rgba(47, 168, 255, .12); }
+  .tel .ecran { width: 100%; height: 100%; border-radius: 44px; overflow: hidden; }
+  .tel img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .carte { border-radius: 28px; background: rgba(17, 24, 39, .88); border: 1px solid var(--line-strong); padding: 40px; }
+  .pastille { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: rgba(47, 168, 255, .14);
+    border: 2px solid rgba(47, 168, 255, .55); color: var(--accent); }
+  .pastille.rouge { background: rgba(255, 84, 104, .14); border-color: rgba(255, 84, 104, .6); color: var(--danger); }
+  .pastille.vert { background: rgba(61, 211, 155, .14); border-color: rgba(61, 211, 155, .6); color: var(--success); }
+  .pastille.ambre { background: rgba(255, 159, 28, .14); border-color: rgba(255, 159, 28, .6); color: var(--alert); }
+  .chiffre { font: 800 300px/0.9 Sora, sans-serif; letter-spacing: -.06em; }
+</style>
+</head>
+<body>
+
+<!-- 1. Bachar : à l'écran pendant l'introduction de la collègue -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="abs" style="left:96px; top:330px">
+    <div class="surtitre">1er septembre 2025 · Tampouy, Ouagadougou</div>
+    <div class="abs" style="top:90px; display:flex; gap:80px; align-items:flex-end; white-space:nowrap">
+      <div><div class="chiffre" style="font-size:190px; color:var(--text-3)">20:00</div>
+        <div class="texte" style="margin-top:24px">Bachar, 5 ans, sort de chez lui.</div></div>
+      <div><div class="chiffre" style="font-size:190px; color:var(--alert)">?</div>
+        <div class="texte" style="margin-top:24px; color:var(--text)">« Où est notre enfant ? »</div></div>
+      <div><div class="chiffre" style="font-size:190px; color:var(--danger)">15 mois</div>
+        <div class="texte" style="margin-top:24px; color:var(--text)">Toujours recherché. Aucune réponse.</div></div>
+    </div>
+  </div>
+  <img class="logo" src="/logo/logo-sombre.svg"><div class="num">01</div>
+</section>
+
+<!-- 2. Titre : apparaît sur « C'est de cette conviction qu'est né FasoGuardian » -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="rendu" style="right:0; top:0; width:1040px; height:1080px; border-radius:0; box-shadow:none">
+    <img src="/d/seq/hero/0150.jpg" style="object-position: 40% 50%">
+    <div class="abs" style="inset:0; background: linear-gradient(90deg, #070B14 0%, rgba(7,11,20,.55) 30%, transparent 60%)"></div>
+  </div>
+  <div class="abs" style="left:96px; top:300px; width:900px">
+    <img src="/logo/logo-sombre.svg" style="height:110px; margin-left:-12px">
+    <div class="titre" style="font-size:64px; margin-top:44px; color:var(--text-2); font-weight:600">Toujours près d'eux.</div>
+    <div class="texte" style="margin-top:40px">Le bracelet qui protège les enfants du Burkina</div>
+  </div>
+  <div class="abs" style="left:96px; bottom:80px; font:600 22px/1.4 Inter, sans-serif; color:var(--text-3)">
+    Collectif Dedsec · Quinzaine de l'innovation · Ouagadougou, décembre 2026</div>
+</section>
+
+<!-- 3. Le chiffre -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="abs" style="left:96px; top:270px; width:1700px">
+    <div class="surtitre">Pas un cas isolé</div>
+    <div style="display:flex; align-items:flex-end; gap:60px; margin-top:40px">
+      <div class="chiffre" style="color:var(--danger); text-shadow: 0 0 80px rgba(255,84,104,.35); white-space:nowrap">1<span style="margin-left:.18em"></span>900</div>
+      <div style="padding-bottom:30px">
+        <div style="font:700 54px/1.15 Sora, sans-serif; letter-spacing:-.02em">disparitions d'enfants<br>estimées au Burkina en 2026</div>
+        <div class="texte" style="margin-top:26px">Plus de <b style="color:var(--text)">5 par jour</b>. Derrière chaque chiffre, des parents qui cherchent.</div>
+      </div>
+    </div>
+    <div class="texte" style="margin-top:56px">Officiellement : <b style="color:var(--text)">228</b> déclarations en 2023, pour la seule région de Ouagadougou.
+      <br>Et au moins <b style="color:var(--text)">4 avis de disparition par semaine</b> sur Facebook, WhatsApp et TikTok.</div>
+  </div>
+  <div class="source" style="right:96px">Estimation : 228 déclarations en 2023 (Brigade régionale pour la protection de l'enfant du Centre, Lefaso.net, 1er sept. 2024)
+    rapportées à la population du pays (Centre : 3&nbsp;030&nbsp;384 hab. sur 20&nbsp;505&nbsp;155, RGPH 2019) et à sa croissance (3 %/an) jusqu'en 2026 : 1&nbsp;684 ;
+    plus 4 avis par semaine relevés sur les réseaux sociaux (208 par an). Total : 1&nbsp;892.</div>
+  <img class="logo" src="/logo/logo-sombre.svg"><div class="num">03</div>
+</section>
+
+<!-- 4. Le problème -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="abs" style="left:96px; top:200px; width:1728px">
+    <div class="surtitre">Aujourd'hui</div>
+    <div class="titre">On alerte comme<br>il y a cinquante ans</div>
+    <div style="display:flex; gap:36px; margin-top:80px">
+      <div class="carte" style="flex:1; display:flex; gap:28px; align-items:center"><div class="pastille ambre"><i class="ic" style="--ic:url(/icones/maison.svg)"></i></div>
+        <div style="font:600 34px/1.25 Inter, sans-serif">Les voisins</div></div>
+      <div class="carte" style="flex:1; display:flex; gap:28px; align-items:center"><div class="pastille ambre"><i class="ic" style="--ic:url(/icones/telephone.svg)"></i></div>
+        <div style="font:600 34px/1.25 Inter, sans-serif">Le bouche-à-oreille</div></div>
+      <div class="carte" style="flex:1; display:flex; gap:28px; align-items:center"><div class="pastille ambre"><i class="ic" style="--ic:url(/icones/partager.svg)"></i></div>
+        <div style="font:600 34px/1.25 Inter, sans-serif">Les réseaux sociaux</div></div>
+    </div>
+    <div style="display:flex; gap:24px; align-items:center; margin-top:70px; font:700 46px/1.2 Sora, sans-serif">
+      <i class="ic" style="--ic:url(/icones/horloge.svg); width:56px; height:56px; color:var(--danger)"></i>
+      Et on perd le seul trésor qui compte : <span style="color:var(--danger)">le temps.</span></div>
+  </div>
+  <img class="logo" src="/logo/logo-sombre.svg"><div class="num">04</div>
+</section>
+
+<!-- 5. La solution -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="abs" style="left:96px; top:110px">
+    <div class="surtitre">La solution</div>
+    <div class="titre moyen">Un bracelet, une application,<br>la police connectée</div>
+  </div>
+  <div class="abs" style="left:96px; top:420px; display:flex; gap:40px">
+    <div class="carte" style="width:540px; height:520px; padding:0; overflow:hidden; position:relative">
+      <img src="/d/seq/sos/0240.jpg" style="width:100%; height:300px; object-fit:cover; display:block">
+      <div style="padding:30px 36px"><div style="display:flex; gap:18px; align-items:center; font:700 38px/1.1 Sora, sans-serif">
+        <i class="ic" style="--ic:url(/icones/sos.svg); color:var(--danger)"></i>SOS en 3 secondes</div>
+        <div class="texte" style="font-size:26px; margin-top:14px">Un appui long, l'alerte part avec la position.</div></div>
+    </div>
+    <div class="carte" style="width:540px; height:520px; padding:0; overflow:hidden">
+      <img src="/d/demo/p6-dossier.png" style="width:100%; height:300px; object-fit:cover; object-position:top; display:block">
+      <div style="padding:30px 36px"><div style="display:flex; gap:18px; align-items:center; font:700 38px/1.1 Sora, sans-serif">
+        <i class="ic" style="--ic:url(/icones/bouclier.svg); color:var(--accent)"></i>Dossier prêt</div>
+        <div class="texte" style="font-size:26px; margin-top:14px">Photo, signes, dernier trajet. La police accuse réception.</div></div>
+    </div>
+    <div class="carte" style="width:540px; height:520px; padding:0; overflow:hidden">
+      <img src="/d/demo/q1-page-qr.png" style="width:100%; height:300px; object-fit:cover; object-position:top; display:block">
+      <div style="padding:30px 36px"><div style="display:flex; gap:18px; align-items:center; font:700 38px/1.1 Sora, sans-serif">
+        <i class="ic" style="--ic:url(/icones/qr.svg); color:var(--success)"></i>QR code gravé</div>
+        <div class="texte" style="font-size:26px; margin-top:14px">Un passant appelle la famille, sans voir son nom ni sa position.</div></div>
+    </div>
+  </div>
+  <img class="logo" src="/logo/logo-sombre.svg"><div class="num">05</div>
+</section>
+
+<!-- 6. Conçu ici, et déjà réel -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="rendu" style="right:96px; top:150px; width:820px; height:780px">
+    <img src="/d/seq/carte/0480.jpg" style="object-position: 55% 50%"></div>
+  <div class="abs" style="left:96px; top:150px; width:860px">
+    <div class="surtitre">Conçu ici, pour ici</div>
+    <div class="titre moyen">Pas une idée :<br>un prototype</div>
+    <div style="margin-top:56px; display:grid; gap:26px">
+      <div style="display:flex; gap:24px; align-items:center"><div class="pastille vert" style="width:64px; height:64px"><i class="ic" style="--ic:url(/icones/valider.svg); width:32px; height:32px"></i></div>
+        <div style="font:600 34px/1.2 Inter, sans-serif">Plateforme en fonctionnement</div></div>
+      <div style="display:flex; gap:24px; align-items:center"><div class="pastille vert" style="width:64px; height:64px"><i class="ic" style="--ic:url(/icones/valider.svg); width:32px; height:32px"></i></div>
+        <div style="font:600 34px/1.2 Inter, sans-serif">Carte fabriquée en usine, arrivée à Ouaga</div></div>
+      <div style="display:flex; gap:24px; align-items:center"><div class="pastille vert" style="width:64px; height:64px"><i class="ic" style="--ic:url(/icones/valider.svg); width:32px; height:32px"></i></div>
+        <div style="font:600 34px/1.2 Inter, sans-serif">Boîtier imprimé en 3D</div></div>
+      <div style="display:flex; gap:24px; align-items:center"><div class="pastille vert" style="width:64px; height:64px"><i class="ic" style="--ic:url(/icones/valider.svg); width:32px; height:32px"></i></div>
+        <div style="font:600 34px/1.2 Inter, sans-serif">Orange, Moov, Telecel · repli SMS</div></div>
+    </div>
+  </div>
+  <img class="logo" src="/logo/logo-sombre.svg"><div class="num">06</div>
+</section>
+
+<!-- 7. Cinq minutes -->
+<section class="diapo">
+  <div class="decor" style="background: radial-gradient(1200px 900px at 50% 40%, rgba(36, 91, 174, .28), transparent 70%), var(--bg)"></div>
+  <div class="abs" style="left:96px; right:96px; top:150px; text-align:center">
+    <div class="surtitre">Cinq minutes</div>
+    <div class="chiffre" style="margin-top:40px; font-size:260px">300 s</div>
+  </div>
+  <div class="abs" style="left:196px; right:196px; top:640px; display:flex; gap:40px">
+    <div class="carte" style="flex:1; text-align:center"><div style="font:800 76px/1 Sora, sans-serif; color:var(--alert)">300 m</div>
+      <div class="texte" style="font-size:28px; margin-top:14px">un enfant à pied</div></div>
+    <div class="carte" style="flex:1; text-align:center"><div style="font:800 76px/1 Sora, sans-serif; color:var(--danger)">3,3 km</div>
+      <div class="texte" style="font-size:28px; margin-top:14px">sur une moto</div></div>
+    <div class="carte" style="flex:1; text-align:center; border-color: rgba(61,211,155,.7); background: rgba(61,211,155,.08)">
+      <div style="font:800 76px/1 Sora, sans-serif; color:var(--success)">1,9 s</div>
+      <div class="texte" style="font-size:28px; margin-top:14px">l'alerte FasoGuardian</div></div>
+  </div>
+  <div class="abs" style="left:0; right:0; bottom:70px; text-align:center; font:400 20px/1.4 Inter, sans-serif; color:var(--text-3)">
+    Enfant à 1 m/s, moto à 40 km/h · 1,9 s mesurées pendant notre démonstration, du SOS du bracelet à l'alerte chez les parents</div>
+</section>
+
+<!-- 8. Merci -->
+<section class="diapo">
+  <div class="decor"></div><div class="trame"></div>
+  <div class="abs" style="left:0; right:0; top:330px; text-align:center">
+    <img src="/logo/logo-sombre.svg" style="height:130px">
+    <div class="titre" style="font-size:80px; margin-top:60px">Toujours près d'eux.</div>
+    <div class="texte" style="margin-top:44px">Une vie d'enfant n'a pas de prix. Merci.</div>
+  </div>
+  <div class="abs" style="left:0; right:0; bottom:80px; text-align:center; font:600 22px/1.4 Inter, sans-serif; color:var(--text-3)">
+    Un projet porté par le Collectif Dedsec · Ouagadougou</div>
+</section>
+
+<script>
+  const d = new URLSearchParams(location.search).get('d');
+  if (d) document.querySelectorAll('.diapo').forEach((s, i) => { if (i + 1 !== Number(d)) s.style.display = 'none'; });
+</script>
+</body>
+</html>

@@ -43,3 +43,11 @@ config-*.bin
 materiel/boitier-v1/sortie/assemblage.step
 materiel/boitier-v1/sortie/*.svg
 materiel/boitier-v1/__pycache__/
+
+# Fichiers régénérables ou locaux, trop lourds ou inutiles dans le dépôt
+/build/
+materiel/carte-v1/kicad/.history/
+materiel/boitier-v1/sortie/assemblage.step
+communication/quinzaine/presentation/sortie/diapos/
+communication/quinzaine/presentation/sortie/FasoGuardian-presentation-jury.pptx
+communication/video-*/
