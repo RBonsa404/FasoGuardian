@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -10,8 +10,8 @@ import { erreurLisible, estRefus } from '../commun/acces';
 
 /**
  * Espace des forces de sécurité (écran 75, US-FDS-001). L'agent saisit la référence portée par le dossier,
- * voit le signalement et en accuse réception. Aucune liste : sans référence, rien ne s'affiche. Le dossier
- * n'est proposé que s'il a été transmis par la passerelle convenue.
+ * voit le signalement et en accuse réception. Le dossier n'est proposé que s'il a été transmis par la liaison
+ * directe ; quand elle est ouverte, les dossiers reçus sont listés (sinon, aucune liste : sans référence, rien).
  */
 @Component({
   selector: 'app-signalement-fds',
@@ -22,6 +22,33 @@ import { erreurLisible, estRefus } from '../commun/acces';
       <h1 class="m-0 text-titre-ecran font-bold tracking-tight" i18n="@@fds.titre">Espace forces de sécurité</h1>
       <span class="text-caption font-medium text-text-2" i18n="@@fds.lectureSeule">Lecture seule</span>
     </div>
+    @if (recus(); as liste) {
+      <section class="flex max-w-xl flex-col gap-2" aria-labelledby="titre-recus">
+        <h2 id="titre-recus" class="m-0 text-h3 font-semibold" i18n="@@fds.recus.titre">Dossiers reçus</h2>
+        @if (liste.length === 0) {
+          <p class="m-0 text-label text-text-2" i18n="@@fds.recus.vide">Aucun dossier reçu ces trente derniers jours.</p>
+        } @else {
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            @for (r of liste; track r.reference) {
+              <li>
+                <button type="button" class="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left hover:border-line-strong"
+                  (click)="ouvrir(r.reference)">
+                  <span class="flex flex-col gap-0.5">
+                    <span class="text-label font-semibold">{{ r.reference }}</span>
+                    <span class="text-caption text-text-2">{{ r.nature }} · {{ r.etabliLe | date: "d MMM 'à' HH:mm" }}</span>
+                  </span>
+                  @if (r.accuseLe) {
+                    <fg-badge ton="succes" i18n="@@fds.recus.accuse">Réception accusée</fg-badge>
+                  } @else {
+                    <fg-badge ton="alerte" i18n="@@fds.recus.nouveau">À traiter</fg-badge>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
     <form class="flex max-w-xl flex-wrap items-start gap-3" (submit)="$event.preventDefault(); chercher()">
       <fg-input class="min-w-60 flex-1" [formControl]="reference" i18n-libelle="@@fds.reference" libelle="Référence du signalement" i18n-aide="@@fds.reference.aide" aide="Elle figure en tête du dossier, sous la forme FG-SIG-000412." [longueurMax]="20" />
       <!-- Aligné sur le champ, pas sur son aide. -->
@@ -75,7 +102,9 @@ export class SignalementFds {
   protected readonly recherche = signal(false);
   protected readonly enCours = signal(false);
   protected readonly telechargement = signal(false);
-  protected readonly transmis = $localize`:@@fds.dossier.transmis:Transmis par la passerelle`;
+  /** Dossiers reçus par la liaison directe ; null si elle est fermée (la liste n'existe pas). */
+  protected readonly recus = signal<ConstatSignalement[] | null>(null);
+  protected readonly transmis = $localize`:@@fds.dossier.transmis:Transmis directement par FasoGuardian`;
   protected readonly remis = $localize`:@@fds.dossier.remis:Remis en main propre par le parent`;
 
   /** Référence venue de la recherche de la console (Ctrl K) : elle est cherchée aussitôt. */
@@ -89,9 +118,21 @@ export class SignalementFds {
         untracked(() => this.chercher());
       }
     });
+    this.relireRecus();
+    const minuteur = setInterval(() => this.relireRecus(), 30_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(minuteur));
     inject(ClientAuthentification)
       .moi()
       .subscribe({ next: (compte) => this.agent.set(compte.identifiant ?? null), error: () => undefined });
+  }
+
+  protected ouvrir(reference: string): void {
+    this.reference.setValue(reference);
+    this.chercher();
+  }
+
+  private relireRecus(): void {
+    this.client.recus().subscribe({ next: (liste) => this.recus.set(liste), error: () => this.recus.set(null) });
   }
 
   protected chercher(): void {
@@ -119,6 +160,7 @@ export class SignalementFds {
       next: (maj) => {
         this.enCours.set(false);
         this.constat.set(maj);
+        this.relireRecus();
       },
       error: (erreur: unknown) => this.echec(erreur),
     });

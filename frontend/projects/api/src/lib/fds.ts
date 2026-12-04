@@ -16,10 +16,18 @@ export interface ConstatSignalement {
 
 const SIGNALEMENTS = '/api/v1/console/fds/signalements';
 
-/** Client de l'espace des forces de sécurité. Un signalement se retrouve par sa référence exacte, jamais par liste. */
+/**
+ * Client de l'espace des forces de sécurité. Un signalement se retrouve par sa référence exacte ; la liste des dossiers
+ * reçus n'existe que si la liaison directe est ouverte côté serveur.
+ */
 @Injectable({ providedIn: 'root' })
 export class ClientFds {
   private readonly http = inject(HttpClient);
+
+  /** Dossiers reçus par la liaison directe, les plus récents d'abord ; 404 si la liaison est fermée. */
+  recus(): Observable<ConstatSignalement[]> {
+    return this.http.get<ConstatSignalement[]>(SIGNALEMENTS);
+  }
 
   /** Consultation journalisée. */
   constat(reference: string): Observable<ConstatSignalement> {

@@ -116,6 +116,11 @@ fasoguardian:
       delai-institution: ${FG_CASCADE_DELAI_INSTITUTION:PT10M}
       # Numéro du point de contact institutionnel convenu ; vide : la cascade s'arrête aux contacts d'urgence.
       contact-institutionnel: ${FG_CASCADE_CONTACT_INSTITUTIONNEL:}
+    fds:
+      # Liaison directe avec l'espace des forces de sécurité de la console : le dossier d'un signalement y est déposé
+      # dès sa création, consultable et téléchargeable par les agents au rôle FDS, sans attendre que le parent le
+      # remette. Faux : le parent remet lui-même le dossier (aucune convention signée).
+      liaison-directe: ${FG_FDS_LIAISON_DIRECTE:false}
   conformite:
     # Analyse d'impact (AIPD) : sans ces trois valeurs, le profil prod refuse de démarrer (US-ADM-003).
     aipd:
@@ -182,3 +187,16 @@ logging:
 springdoc:
   swagger-ui:
     enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: recette
+
+# Recette (version en ligne de démonstration) : liaison directe ouverte, les agents FDS de la console reçoivent les
+# dossiers. FG_FDS_LIAISON_DIRECTE=false la referme.
+fasoguardian:
+  alertes:
+    fds:
+      liaison-directe: ${FG_FDS_LIAISON_DIRECTE:true}

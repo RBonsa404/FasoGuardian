@@ -20,6 +20,14 @@ class FdsFactice {
   recherches: string[] = [];
   accuses: string[] = [];
   refus = false;
+  /** null : liaison directe fermée, la liste n'existe pas (404). */
+  liste: ConstatSignalement[] | null = null;
+
+  recus() {
+    return this.liste === null
+      ? throwError(() => new HttpErrorResponse({ status: 404 }))
+      : of(this.liste);
+  }
 
   constat(reference: string) {
     this.recherches.push(reference);
@@ -117,5 +125,23 @@ describe('espace des forces de sécurité', () => {
     await chercher(fixture, 'FG-SIG-000412');
 
     expect(navigation).toHaveBeenCalledWith(['/refuse'], { queryParams: { role: 'FDS' } });
+  });
+
+  it("liste les dossiers reçus par la liaison directe et ouvre celui que l'agent choisit", async () => {
+    const client = new FdsFactice();
+    client.liste = [{ ...CONSTAT, dossierConsultable: true }];
+    const fixture = await ouvrir(client);
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(lire(page)).toContain('Dossiers reçus');
+    expect(lire(page)).toContain('À traiter');
+    bouton(page, 'FG-SIG-000412').click();
+    await fixture.whenStable();
+    expect(client.recherches).toEqual(['FG-SIG-000412']);
+  });
+
+  it("sans liaison directe, n'affiche aucune liste", async () => {
+    const fixture = await ouvrir(new FdsFactice());
+    expect(lire(fixture.nativeElement as HTMLElement)).not.toContain('Dossiers reçus');
   });
 });

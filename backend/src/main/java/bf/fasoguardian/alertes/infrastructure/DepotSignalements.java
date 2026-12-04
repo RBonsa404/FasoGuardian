@@ -16,6 +16,8 @@ public interface DepotSignalements extends JpaRepository<SignalementFds, UUID> {
 
     Optional<SignalementFds> findByReference(String reference);
 
+    List<SignalementFds> findByCanalAndCreeLeAfterOrderByCreeLeDesc(SignalementFds.Canal canal, Instant depuis);
+
     List<SignalementFds> findByDossierChiffreIsNotNullAndCreeLeBefore(Instant limite);
 
     @Query(value = "SELECT nextval('alertes.reference_signalement')", nativeQuery = true)

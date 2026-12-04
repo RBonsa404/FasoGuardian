@@ -1,7 +1,9 @@
 package bf.fasoguardian.alertes.application;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -45,17 +47,36 @@ public class AccusesFds {
     private final Notifications notifications;
     private final ServiceChiffrement chiffrement;
     private final JournalAudit journal;
+    private final PasserelleFds passerelle;
     private final Clock horloge;
 
     AccusesFds(DepotSignalements signalements, DepotAlertes alertes, LiensTutelle liens, Notifications notifications,
-            ServiceChiffrement chiffrement, JournalAudit journal, Clock horloge) {
+            ServiceChiffrement chiffrement, JournalAudit journal, PasserelleFds passerelle, Clock horloge) {
         this.signalements = signalements;
         this.alertes = alertes;
         this.liens = liens;
         this.notifications = notifications;
         this.chiffrement = chiffrement;
         this.journal = journal;
+        this.passerelle = passerelle;
         this.horloge = horloge;
+    }
+
+    /**
+     * Dossiers reçus par la liaison directe, les plus récents d'abord, sur les trente jours où ils restent consultables.
+     * Sans liaison directe, il n'existe aucune liste : un signalement ne se retrouve que par sa référence.
+     */
+    @Transactional
+    public List<Constat> recus(UUID agentId) {
+        if (!passerelle.conventionActive()) {
+            throw new ErreurMetier(CodeErreur.RESSOURCE_INTROUVABLE,
+                    "Aucune liaison directe : un signalement se retrouve par la référence portée sur le dossier.");
+        }
+        Instant maintenant = horloge.instant();
+        List<Constat> recus = signalements.findByCanalAndCreeLeAfterOrderByCreeLeDesc(Canal.PASSERELLE, maintenant.minus(Duration.ofDays(31)))
+                .stream().filter(s -> !maintenant.isAfter(s.disponibleJusquAu())).map(this::constat).toList();
+        journal.consigner(agentId, ROLE, "SIGNALEMENTS_RECUS_CONSULTES", "SIGNALEMENT", null, Resultat.SUCCES);
+        return recus;
     }
 
     @Transactional

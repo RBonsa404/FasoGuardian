@@ -1,5 +1,6 @@
 package bf.fasoguardian.alertes.web;
 
+import java.util.List;
 import java.util.UUID;
 
 import bf.fasoguardian.alertes.application.AccusesFds;
@@ -20,7 +21,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Espace des forces de sécurité (US-FDS-001) : un signalement se retrouve par sa référence, jamais par liste. */
+/**
+ * Espace des forces de sécurité (US-FDS-001) : un signalement se retrouve par sa référence. La liste des dossiers
+ * reçus n'existe que si la liaison directe est ouverte.
+ */
 @RestController
 @RequestMapping("/api/v1/console/fds/signalements")
 @Tag(name = "Forces de sécurité")
@@ -32,6 +36,12 @@ class ControleurFds {
 
     ControleurFds(AccusesFds accuses) {
         this.accuses = accuses;
+    }
+
+    @Operation(summary = "Dossiers reçus par la liaison directe, les plus récents d'abord (404 sans liaison directe)")
+    @GetMapping
+    ResponseEntity<List<Constat>> recus(@AuthenticationPrincipal Jwt jeton) {
+        return sansCache(accuses.recus(id(jeton)));
     }
 
     @Operation(summary = "Signalement désigné par sa référence (consultation journalisée)")
