@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { FgIcon, FgApparition } from 'ui';
@@ -12,7 +12,7 @@ const TONS = {
   succes: 'bg-success-soft text-success',
 } as const;
 
-/** Accueil (écran 1) : promesse, bracelet en trois dimensions, étapes, scénarios, offres, écoles. */
+/** Accueil (écran 1) : promesse et vidéo du produit, bracelet en trois dimensions, étapes, scénarios, offres, écoles. */
 @Component({
   selector: 'app-accueil',
   imports: [RouterLink, FgIcon, FgApparition, SceneBracelet],
@@ -39,7 +39,37 @@ const TONS = {
           <li class="flex items-center gap-1.5"><fg-icon class="text-success" nom="valider" [taille]="16" />Paiement par mobile money</li>
         </ul>
       </div>
-      <div class="relative flex flex-col gap-2">
+      <!-- Vidéo du produit, du plan à l'assemblage : quelques plans courts en boucle, sans le son. -->
+      <figure class="relative m-0 flex flex-col gap-2">
+        <div class="pointer-events-none absolute inset-6 -z-10 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+        <div class="relative overflow-hidden rounded-xl border border-line bg-surface shadow-e3">
+          <video #video class="block aspect-video w-full object-cover" src="video/fasoguardian-produit-boucle.mp4" poster="video/fasoguardian-produit-boucle.jpg"
+            muted loop playsinline preload="metadata" aria-label="Le bracelet FasoGuardian, du schéma électronique à l'assemblage" (play)="enLecture.set(true)" (pause)="enLecture.set(false)"></video>
+          <span class="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-caption font-semibold tracking-widest text-accent uppercase backdrop-blur">Du plan à l'assemblage</span>
+          <button type="button" class="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-line bg-surface/80 text-text backdrop-blur transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            [attr.aria-label]="enLecture() ? 'Mettre la vidéo en pause' : 'Lire la vidéo'" (click)="basculerVideo()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              @if (enLecture()) {
+                <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+              } @else {
+                <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+              }
+            </svg>
+          </button>
+        </div>
+        <figcaption class="text-center text-caption text-text-3">Le bracelet FasoGuardian, conçu et assemblé pour les enfants du Burkina Faso</figcaption>
+      </figure>
+    </section>
+
+    <!-- Le bracelet en trois dimensions, que l'on fait tourner : il suit la vidéo, en défilant. -->
+    <section class="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-14 lg:grid-cols-2 lg:px-8 lg:py-20" aria-labelledby="titre-bracelet-3d">
+      <div class="flex flex-col gap-4" fgApparition>
+        <span class="text-caption font-semibold tracking-widest text-accent uppercase">Le bracelet</span>
+        <h2 id="titre-bracelet-3d" class="m-0 text-h2 font-bold tracking-tight lg:text-h1">Robuste, simple, sans écran.</h2>
+        <p class="m-0 max-w-xl text-body-lg text-text-2">Un bouton SOS au poignet, un QR code gravé pour la personne qui le trouve, et une position envoyée quand vous en avez besoin.</p>
+        <a class="inline-flex min-h-13 items-center justify-center self-start rounded-md border-(length:--border-width-trait) border-line-strong px-6 text-body font-semibold hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" routerLink="/bracelet">Découvrir le bracelet</a>
+      </div>
+      <div class="relative flex flex-col gap-2" fgApparition>
         <div class="pointer-events-none absolute inset-6 -z-10 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
         <app-scene-bracelet class="h-80 rounded-xl border border-line shadow-e3 lg:h-112" />
         <!-- Pastilles d'illustration : ce que le parent voit arriver sur son téléphone. -->
@@ -162,4 +192,21 @@ export class Accueil {
   protected readonly offres = OFFRES;
   protected readonly prix = PRIX_BRACELET;
   protected readonly tons = TONS;
+  protected readonly enLecture = signal(false);
+  private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
+
+  constructor() {
+    // Lecture automatique, sans le son ; jamais si la personne a demandé de réduire les animations.
+    afterNextRender(() => {
+      const video = this.video().nativeElement;
+      video.muted = true;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) void video.play().catch(() => undefined);
+    });
+  }
+
+  protected basculerVideo(): void {
+    const video = this.video().nativeElement;
+    if (video.paused) void video.play().catch(() => undefined);
+    else video.pause();
+  }
 }
